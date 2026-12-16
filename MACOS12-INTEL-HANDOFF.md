@@ -5,6 +5,7 @@
 ## 当前状态
 
 - 基线：上游 `master` 提交 `d87fa15ef2c744cab21b4684eb7bd3d882c36a39`，仓库版本 `0.3.0-rc.3`。
+- 远程 fork：[randyou/deepseek-harness](https://github.com/randyou/deepseek-harness)，分支 [`feat/macos-12-intel`](https://github.com/randyou/deepseek-harness/tree/feat/macos-12-intel)。后续 agent 从该 fork 克隆即可：`git clone --branch feat/macos-12-intel https://github.com/randyou/deepseek-harness.git`。
 - 分支：`feat/macos-12-intel`。本目录中的 macOS 12 Intel 适配、测试、指南、报告与本文档提交在该分支；不要直接修改 `master`。
 - 适配补丁：[macos12-intel.patch](macos12-intel.patch)，29 个文件，+697/-49 行，83,119 字节。补丁 SHA-256 为 `ad96f4c435e5cf5bf00bb4f529c8d3fbe4af54908d789b9a52b915bacc024e9c`。补丁是给上游洁净基线的可审查交付物，分支里的实际文件已包含这些修改，**不要再次应用该补丁**。
 - 目标平台：macOS 12.7.2，Intel x86_64。已实际验证的主机是 Intel x86_64、macOS **12.7.6**（Darwin 21.6.0），不是 12.7.2；12.7.2 上的整套验收仍待做。
