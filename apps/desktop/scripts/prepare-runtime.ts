@@ -9,6 +9,7 @@ import { downloadArtifact } from '@electron/get'
 import extractZip from 'extract-zip'
 import { readPrimaryRuntime } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
 import { desktopTargetPlatform, preparedElectronExecutable, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
+import { desktopElectronVersion } from './desktop-electron.mjs'
 import { packagingStep } from './packaging-step.mjs'
 import { preparePrimaryRuntime } from './prepare-primary-runtime.ts'
 import { prepareDesktopCli } from './prepare-cli.ts'
@@ -19,18 +20,20 @@ const RUNTIME_ROOT = BUILD_PATHS.runtime
 
 type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
 
-/** Extract the target Electron distribution and return its embedded Node version. */
-async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
+/** Extract the target Electron distribution and return its executable and embedded Node version. */
+async function prepareElectron({ platform, arch }: DesktopTarget): Promise<{ executable: string; nodeVersion: string }> {
   const require = createRequire(import.meta.url)
-  const { version } = require('electron/package.json') as { version: string }
+  const { version: installedVersion } = require('electron/package.json') as { version: string }
+  const version = desktopElectronVersion(platform, arch, installedVersion)
   const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
     () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
   rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
   await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
   const executable = preparedElectronExecutable(BUILD_PATHS.electron, platform)
-  return execFileSync(executable, ['-p', 'process.versions.node'], {
+  const nodeVersion = execFileSync(executable, ['-p', 'process.versions.node'], {
     encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
   }).trim()
+  return { executable, nodeVersion }
 }
 
 function prepareCli({ platform, arch }: DesktopTarget): void {
@@ -53,17 +56,25 @@ async function main(): Promise<void> {
   const target = desktopTargetPlatform(resolveDesktopBuildTarget())
   rmSync(RUNTIME_ROOT, { recursive: true, force: true })
   mkdirSync(RUNTIME_ROOT, { recursive: true })
-  const preparePrimary = () => packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'prepare:primary-runtime',
-    () => preparePrimaryRuntime({ deferSmoke: values['defer-primary-runtime-smoke'] }))
+  const deferSmoke = values['defer-primary-runtime-smoke']
   let nodeVersion: string
   if (target.platform === 'win32') {
-    const [electron, primary] = await Promise.allSettled([prepareElectron(target), preparePrimary()])
+    const [electron, primary] = await Promise.allSettled([
+      prepareElectron(target),
+      packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'prepare:primary-runtime',
+        () => preparePrimaryRuntime({ deferSmoke })),
+    ])
     if (electron.status === 'rejected') throw electron.reason
     if (primary.status === 'rejected') throw primary.reason
-    nodeVersion = electron.value
+    nodeVersion = electron.value.nodeVersion
   } else {
-    nodeVersion = await prepareElectron(target)
-    await preparePrimary()
+    const electron = await prepareElectron(target)
+    nodeVersion = electron.nodeVersion
+    const electronNode = target.platform === 'darwin' && target.arch === 'x64'
+      ? { executable: electron.executable, version: electron.nodeVersion }
+      : undefined
+    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'prepare:primary-runtime',
+      () => preparePrimaryRuntime({ deferSmoke, ...(electronNode === undefined ? {} : { electronNode }) }))
   }
   const { pnpm } = await readPrimaryRuntime(join(RUNTIME_ROOT, 'primary-runtime'))
   if (pnpm === undefined) throw new Error('desktop runtime: primary-runtime manifest has no pnpm version')

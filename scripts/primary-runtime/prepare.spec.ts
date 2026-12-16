@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { zipSync } from 'fflate'
@@ -44,6 +45,27 @@ it('invalidates payload identity for shared wheels, package versions and package
   expect(primaryRuntimePayloadDigest('mac-arm64', wheel, '11.7.0')).not.toBe(original)
   expect(primaryRuntimePayloadDigest('mac-arm64', distribution, '11.7.0')).not.toBe(original)
   expect(primaryRuntimePayloadDigest('mac-arm64', lock, '11.7.1')).not.toBe(original)
+})
+
+it('distinguishes an Electron-backed Node.js runtime in the Intel macOS payload identity', () => {
+  expect(primaryRuntimePayloadDigest('mac-x64', lock, '11.7.0', '24.23.0'))
+    .not.toBe(primaryRuntimePayloadDigest('mac-x64', lock, '11.7.0'))
+})
+
+it.skipIf(process.platform === 'win32')('runs the packaged node launcher through the Electron executable in Node mode', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'primary-electron-node-'))
+  try {
+    const launcher = join(root, 'node')
+    const electron = join(root, 'electron')
+    await writeFile(launcher, await readFile(new URL('./macos12-electron-node.sh', import.meta.url), 'utf8'))
+    await writeFile(electron, '#!/bin/sh\nprintf "%s|%s|%s\\n" "$ELECTRON_RUN_AS_NODE" "$1" "$2"\n')
+    await chmod(launcher, 0o755)
+    await chmod(electron, 0o755)
+    const output = execFileSync(launcher, ['-e', 'expression'], {
+      encoding: 'utf8', env: { ...process.env, DSH_DESKTOP_NODE_EXECUTABLE: electron },
+    })
+    expect(output.trim()).toBe('1|--expose-internals|-e')
+  } finally { await rm(root, { recursive: true, force: true }) }
 })
 
 it('reports missing distribution metadata before trying to execute a stale native payload', async () => {

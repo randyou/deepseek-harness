@@ -2,7 +2,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { cp } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -117,18 +117,31 @@ async function pythonArchive(target: keyof typeof lock.targets, cache: string): 
  * @param target - Runtime target whose archives are installed.
  * @param runtimeLock - Locked interpreter and wheel inputs.
  * @param pnpmVersion - Package-manager version copied into the payload.
+ * @param nodeVersion - Effective Node.js version, including an Electron-bundled runtime.
  * @returns SHA-256 payload identity for installation reuse.
  */
 export function primaryRuntimePayloadDigest(
   target: keyof typeof lock.targets, runtimeLock: typeof lock, pnpmVersion: string | undefined,
+  effectiveNodeVersion = runtimeLock.nodeVersion,
 ): string {
-  const { pythonVersion, pythonRelease, nodeVersion, wheels, pythonPackages } = runtimeLock
+  const { pythonVersion, pythonRelease, wheels, pythonPackages } = runtimeLock
   // Identity preserves key order within the selected target, wheel records and distribution map, plus wheel-entry order.
   // Bump format when extraction or assembly changes payload bytes without changing locked inputs.
   return createHash('sha256').update(JSON.stringify({
-    format: 8, target, pythonVersion, pythonRelease, nodeVersion: pnpmVersion === undefined ? undefined : nodeVersion,
+    format: 8, target, pythonVersion, pythonRelease, nodeVersion: pnpmVersion === undefined ? undefined : effectiveNodeVersion,
     artifact: runtimeLock.targets[target], wheels, pythonPackages, pnpm: pnpmVersion,
   })).digest('hex')
+}
+
+/**
+ * Electron release embedded in one Intel macOS primary runtime in place of the official Node.js archive.
+ * The executable is referenced by a relocatable shell launcher; its path is not stored in the payload.
+ */
+export interface ElectronNodeRuntime {
+  /** Executable containing the embedded Node.js runtime. */
+  readonly executable: string
+  /** Value reported by `process.versions.node` in that executable. */
+  readonly version: string
 }
 
 /**
@@ -189,6 +202,11 @@ export interface PreparePrimaryRuntimeOptions {
   readonly pnpmArchive?: RuntimeNpmArchive
   /** Omit Node.js and pnpm for carriers providing only Python. */
   readonly pythonOnly?: boolean
+  /**
+   * Use an Electron executable as the Node.js runtime instead of downloading the official archive.
+   * Supported only for the Intel macOS target.
+   */
+  readonly electronNode?: ElectronNodeRuntime
 }
 
 /**
@@ -198,6 +216,9 @@ export interface PreparePrimaryRuntimeOptions {
  */
 export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOptions): Promise<void> {
   const { target } = options
+  if (options.electronNode !== undefined && target !== 'mac-x64') {
+    throw new Error('primary runtime: an Electron Node runtime is supported only for the mac-x64 target')
+  }
   const paths = { runtime: resolve(options.output), downloads: resolve(options.cache) }
   mkdirSync(paths.runtime, { recursive: true })
   mkdirSync(paths.downloads, { recursive: true })
@@ -211,7 +232,13 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
     let pnpmVersion: string | undefined
     if (!options.pythonOnly) {
       const node = join(dependencies, 'node')
-      await downloadNodeRuntime(target, node, paths.downloads)
+      if (options.electronNode === undefined) {
+        await downloadNodeRuntime(target, node, paths.downloads)
+      } else {
+        mkdirSync(join(node, 'bin'), { recursive: true })
+        cpSync(join(import.meta.dirname, 'macos12-electron-node.sh'), join(node, 'bin', 'node'))
+        chmodSync(join(node, 'bin', 'node'), 0o755)
+      }
       mkdirSync(join(node, 'node_modules'))
       writeFileSync(join(node, 'node_modules', 'README.txt'), 'Reserved for bundled Node packages. pnpm uses its default installation directories.\n')
       if (options.pnpmArchive !== undefined) {
@@ -225,13 +252,14 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
       prunePnpmForeignNativePackages(join(dependencies, 'pnpm'), platform, arch)
     }
     await extractTar({ file: await pythonArchive(target, paths.downloads), cwd: dependencies })
+    const nodeVersion = options.electronNode?.version ?? lock.nodeVersion
     const manifest: PrimaryRuntimeManifest = {
       desktopVersion: options.version,
       platform,
       arch,
-      payloadDigest: primaryRuntimePayloadDigest(target, lock, pnpmVersion),
+      payloadDigest: primaryRuntimePayloadDigest(target, lock, pnpmVersion, nodeVersion),
       python: lock.pythonVersion,
-      ...(pnpmVersion === undefined ? {} : { node: lock.nodeVersion, pnpm: pnpmVersion }),
+      ...(pnpmVersion === undefined ? {} : { node: nodeVersion, pnpm: pnpmVersion }),
       pythonPackages: lock.pythonPackages,
     }
     const entries = workspaceDependencyPaths(output, manifest)

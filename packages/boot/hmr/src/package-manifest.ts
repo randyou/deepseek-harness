@@ -84,12 +84,19 @@ function requireInternal(id: string): unknown {
 }
 
 function loadNodeInternals(): NativeAccess {
-  const realm = requireInternal('internal/bootstrap/realm') as { internalBinding(id: 'modules'): PackageBinding }
+  const realm = requireInternal('internal/bootstrap/realm') as {
+    internalBinding(id: 'modules'): PackageBinding
+  } | undefined
+  const testBinding = realm === undefined
+    ? requireInternal('internal/test/binding') as { internalBinding(id: 'modules'): PackageBinding } | undefined
+    : undefined
+  const binding = realm === undefined ? testBinding?.internalBinding('modules') : realm.internalBinding('modules')
+  if (binding === undefined) throw new Error('Node.js module internals are unavailable')
   const esm = requireInternal('internal/modules/esm/loader') as {
     getOrInitializeCascadedLoader(): NativeAccess['esmLoader']
   }
   return {
-    binding: realm.internalBinding('modules'),
+    binding,
     reader: requireInternal('internal/modules/package_json_reader') as PackageReader,
     ResolveCache: (requireInternal('internal/modules/esm/module_map') as { ResolveCache: ResolveCacheClass }).ResolveCache,
     cjs: (requireInternal('internal/modules/cjs/loader') as { Module: CommonJsModule }).Module,

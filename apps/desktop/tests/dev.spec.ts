@@ -23,6 +23,7 @@ vi.mock('node:child_process', async (importOriginal) => {
 vi.mock('node:fs', async importOriginal => ({
   ...await importOriginal<typeof import('node:fs')>(),
   existsSync: vi.fn(() => true),
+  statSync: vi.fn(() => ({ isFile: () => true })),
   readFileSync: vi.fn(() => JSON.stringify({ version: '1.0.0' })),
 }))
 vi.mock('node:module', () => ({ createRequire: () => () => 'fixture-electron' }))
@@ -35,14 +36,14 @@ const helperBuild = [expect.stringMatching(/packages[\\/]computer-use[\\/]app-ca
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks(); state.nativeStatus = 0; state.helperStatus = 0 })
 
-async function develop(platform: 'darwin' | 'win32', skipBuild = false) {
+async function develop(platform: 'darwin' | 'win32', skipBuild = false, env?: NodeJS.ProcessEnv) {
   const host = process
   const argv = host.argv
   // Node's parseArgs reads the native process object, not the stubbed global.
   host.argv = ['node', 'dev.ts', ...(skipBuild ? ['--skip-build'] : [])]
   vi.stubGlobal('process', {
     ...host, platform, arch: 'x64', exitCode: undefined,
-    env: { ...process.env, npm_execpath: 'fixture-pnpm.cjs' },
+    env: { ...process.env, DSH_DESKTOP_ELECTRON_PATH: undefined, npm_execpath: 'fixture-pnpm.cjs', ...env },
   })
   const log = vi.spyOn(console, 'log').mockImplementation(() => {})
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -83,6 +84,13 @@ it.each(['darwin', 'win32'] as const)('keeps --skip-build from compiling native 
   const { calls } = await develop(platform, true)
   expect(calls).toHaveLength(1)
   expect(calls[0]![0]).toBe(platform === 'darwin' ? 'fixture-macos-launcher' : 'fixture-electron')
+})
+
+it('launches an explicit Intel macOS Electron executable', async () => {
+  const { calls } = await develop('darwin', true, { DSH_DESKTOP_ELECTRON_PATH: '/fixture-electron' })
+  expect(calls).toHaveLength(1)
+  expect(calls[0]![0]).toBe('fixture-macos-launcher')
+  expect(prepareDevelopmentApp).toHaveBeenCalledWith(expect.objectContaining({ electron: '/fixture-electron' }))
 })
 
 it.each(['darwin', 'win32'] as const)('reports a native build failure and still launches development on %s', async (platform) => {

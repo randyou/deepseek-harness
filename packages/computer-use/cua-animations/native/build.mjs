@@ -10,7 +10,7 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { release as kernelRelease, tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -25,6 +25,9 @@ const { values } = parseArgs({ options: {
 const arch = values.arch ?? process.arch
 if (arch !== 'arm64' && arch !== 'x64') throw new Error('cua-animations: --arch must be arm64 or x64')
 const root = dirname(fileURLToPath(import.meta.url))
+// Swift 6 and the animator package require macOS 14 (Darwin kernel 23).
+const unsupportedMacOS = process.platform === 'darwin' && Number.parseInt(kernelRelease(), 10) < 23
+const unsupportedMacOSMessage = 'cua-animations: macOS 14 or later is required (Darwin kernel 23 or later)'
 
 /** Run a build command, preserving compiler diagnostics; `probe` returns whether it succeeded instead of throwing. */
 function run(command, commandArgs, probe = false) {
@@ -36,6 +39,10 @@ function run(command, commandArgs, probe = false) {
 }
 
 if (values['check-toolchain']) {
+  if (unsupportedMacOS) {
+    console.error(unsupportedMacOSMessage)
+    process.exit(2)
+  }
   // `dotnet --version` fails without an SDK. `xcode-select` reports a missing developer directory without the
   // installation dialog that `xcrun` opens on such a machine.
   const installed = process.platform === 'win32'
@@ -44,6 +51,7 @@ if (values['check-toolchain']) {
   if (!installed) console.error('cua-animations: ' + (process.platform === 'win32' ? 'the .NET SDK' : 'the Swift toolchain') + ' is not installed')
   process.exit(installed ? 0 : 2)
 }
+if (unsupportedMacOS) throw new Error(unsupportedMacOSMessage)
 
 const target = process.platform + '-' + arch
 const bin = values['output-directory'] ?? resolve(root, 'bin', target)

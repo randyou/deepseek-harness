@@ -40,6 +40,8 @@ pnpm dsh web
 
 `pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
 
+For Intel Macs running macOS 12.7.2, follow the [macOS 12 Intel guide](docs/macos-12-intel.md) to bootstrap the compatible runtime before installing and building.
+
 ## Community and support
 
 - Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).

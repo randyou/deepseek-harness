@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
+import { release as kernelRelease } from 'node:os'
 import { join } from 'node:path'
 import { matchingArchitecture, nativeBuildEnvironment } from './native-package-builds.mjs'
 
@@ -12,6 +13,10 @@ import { matchingArchitecture, nativeBuildEnvironment } from './native-package-b
 export function buildCuaAnimator(root: string, target: { platform: string; arch: string }): void {
   const plugin = join(root, 'node_modules/@deepseek-ai/dsh-cua-animations')
   if (!existsSync(join(plugin, 'package.json'))) return
+  if (target.platform === 'darwin' && process.platform === 'darwin' && Number.parseInt(kernelRelease(), 10) < 23) {
+    console.warn('desktop runtime: skipping the Computer Use animator; it requires macOS 14 or later (Darwin kernel 23 or later). Window borders and pointer animations will be unavailable.')
+    return
+  }
   const native = join(plugin, 'native')
   execFileSync(process.execPath, [join(native, 'build.mjs'), '--arch', target.arch],
     { cwd: plugin, env: nativeBuildEnvironment(target.arch), stdio: 'inherit' })

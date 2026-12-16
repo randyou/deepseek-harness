@@ -1,7 +1,8 @@
 /**
  * Build this host's declared system binaries. Landlock is a static musl
  * executable; flock uses stable Node-API with separate Linux libc builds.
- * Node headers come from the Node installation running this script.
+ * Node headers come from DSH_NODE_INCLUDE when set, otherwise from the Node
+ * installation running this script.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
@@ -32,7 +33,9 @@ const host = `${process.platform}-${process.arch}`
 const libc = process.platform === 'linux'
   ? ((process.report.getReport() as { header: { glibcVersionRuntime?: string } }).header.glibcVersionRuntime ? 'glibc' : 'musl')
   : undefined
-const headers = resolve(dirname(process.execPath), '../include/node')
+const headers = process.env.DSH_NODE_INCLUDE !== undefined && process.env.DSH_NODE_INCLUDE !== ''
+  ? resolve(process.env.DSH_NODE_INCLUDE)
+  : resolve(dirname(process.execPath), '../include/node')
 let built = 0
 
 for (const name of readdirSync(join(root, 'packages')).sort()) {
@@ -56,7 +59,7 @@ for (const name of readdirSync(join(root, 'packages')).sort()) {
       flags = ['-std=c11', '-Os', '-Wall', '-Wextra', '-Werror', '-static', '-s']
     } else if (binary.kind === 'node-api' && binary.tool === 'flock' && binary.napi === 8) {
       if (!existsSync(join(headers, 'node_api.h'))) {
-        throw new Error(`build: Node-API headers missing at ${headers}; use a Node installation with development headers`)
+        throw new Error(`build: Node-API headers missing at ${headers}; use a Node installation with development headers or set DSH_NODE_INCLUDE to their include/node directory`)
       }
       compiler = process.platform === 'linux' && binary.libc === 'musl' ? 'musl-gcc' : 'cc'
       flags = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-fPIC', '-fvisibility=hidden', '-DNAPI_VERSION=8', '-I', headers]

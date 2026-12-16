@@ -1,6 +1,7 @@
 /** Source-checkout preparation and installed macOS application resolution. */
 import { constants } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
+import { release as kernelRelease } from 'node:os'
 import { join } from 'node:path'
 import { buildNativeExecutable as compileExecutable, sourceNativePackage } from '@deepseek-ai/dsh-cua/native-build'
 import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
@@ -10,6 +11,20 @@ const NativeApplication = z.object({ bundle: z.string().regex(/^[a-f0-9]{64}$/) 
 
 /** Architecture names used by the platform-specific native payload. */
 export type NativeArchitecture = 'arm64' | 'x64'
+
+/** Darwin 23 is macOS 14; the packaged helper has `.macOS(.v14)` and cannot load on earlier systems. */
+const MINIMUM_NATIVE_DARWIN_RELEASE = 23
+
+/**
+ * Check whether the macOS kernel can load the native Computer Use helper.
+ * @param platform - Node host platform.
+ * @param release - Darwin kernel release reported by the host.
+ * @returns True only for macOS 14 or later.
+ */
+export function supportsNativeComputerUse(platform: string, release: string): boolean {
+  const major = /^\d+/u.exec(release)?.[0]
+  return platform === 'darwin' && major !== undefined && Number(major) >= MINIMUM_NATIVE_DARWIN_RELEASE
+}
 
 /** Signature selected for source builds; certificates are created and unlocked by the developer. */
 export type SourceSigning = 'ad-hoc' | {
@@ -75,6 +90,9 @@ export async function isSourcePackage(packageRoot: string): Promise<boolean> {
  * @throws When preparation, cancellation, resource cleanup or receipt validation fails.
  */
 export async function buildNativeExecutable(spec: NativeBuildSpec): Promise<string> {
+  if (process.platform === 'darwin' && !supportsNativeComputerUse(process.platform, kernelRelease())) {
+    throw new Error('The macOS Computer Use helper requires macOS 14 or later (Darwin kernel 23 or later)')
+  }
   const nativeRoot = join(spec.packageRoot, 'native')
   const directory = join(nativeRoot, '.build', 'prepared', spec.architecture)
   const signing = spec.sourceSigning
@@ -100,6 +118,9 @@ export async function buildNativeExecutable(spec: NativeBuildSpec): Promise<stri
  * @throws When an installed package carries no application receipt, naming the directory that was expected to hold it.
  */
 export async function prepareNativeExecutable(spec: NativeBuildSpec): Promise<string> {
+  if (process.platform === 'darwin' && !supportsNativeComputerUse(process.platform, kernelRelease())) {
+    throw new Error('The macOS Computer Use helper requires macOS 14 or later (Darwin kernel 23 or later)')
+  }
   if (await isSourcePackage(spec.packageRoot)) return buildNativeExecutable(spec)
   const directory = join(spec.packageRoot.replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked'), 'native', 'bin', `darwin-${spec.architecture}`)
   let executable: string

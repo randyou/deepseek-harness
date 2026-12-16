@@ -5,7 +5,31 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import type { SubprocessHandle, SubprocessOutcome, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
-import { buildNativeExecutable, isSourcePackage, nativeExecutablePath, nativeHostArchitecture, prepareNativeExecutable } from '../src/native-build.ts'
+import { buildNativeExecutable, isSourcePackage, nativeExecutablePath, nativeHostArchitecture, prepareNativeExecutable, supportsNativeComputerUse } from '../src/native-build.ts'
+
+const host = vi.hoisted(() => ({ release: '23.0.0' }))
+vi.mock('node:os', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:os')>()
+  return { ...actual, release: () => host.release }
+})
+
+it.each([
+  ['darwin', '23.0.0', true],
+  ['darwin', '24.6.0', true],
+  ['darwin', '22.6.0', false],
+  ['darwin', 'unknown', false],
+  ['linux', '23.0.0', false],
+])('reports macOS 14 or later support for %s with Darwin release %s', (platform, release, expected) => {
+  expect(supportsNativeComputerUse(platform, release)).toBe(expected)
+})
+
+it.skipIf(process.platform !== 'darwin')('rejects native preparation on macOS 12 before starting a compiler', async () => {
+  const f = await fixture()
+  host.release = '22.6.0'
+  onTestFinished(() => { host.release = '23.0.0' })
+  await expect(buildNativeExecutable(f.spec)).rejects.toThrow('requires macOS 14 or later')
+  expect(f.spawn).not.toHaveBeenCalled()
+})
 
 async function publish(directory: string, bytes: Buffer, variant: 'release' | 'dev'): Promise<string> {
   const bundle = createHash('sha256').update(bytes).digest('hex')
