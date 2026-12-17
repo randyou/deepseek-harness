@@ -99,6 +99,21 @@ it.each(['mac-arm64', 'mac-x64', 'win-x64', 'linux-x64'] as const)('prepares %s 
   else expect(state.commandLink).toHaveBeenCalledWith(join(runtime, 'cli'), target === 'mac-arm64' ? 'arm64' : 'x64', '12.0')
 })
 
+it('disables Electron ASAR interception while extracting its distribution and restores the previous setting', async () => {
+  const previous = Object.getOwnPropertyDescriptor(process, 'noAsar')
+  Reflect.set(process, 'noAsar', false)
+  let observed: unknown
+  state.extractElectron.mockImplementation(async () => { observed = Reflect.get(process, 'noAsar') })
+  try {
+    await import('../scripts/prepare-runtime.ts')
+    expect(observed).toBe(true)
+    expect(Reflect.get(process, 'noAsar')).toBe(false)
+  } finally {
+    if (previous === undefined) Reflect.deleteProperty(process, 'noAsar')
+    else Object.defineProperty(process, 'noAsar', previous)
+  }
+})
+
 it.each([
   ['electron', 'Electron extraction failed'],
   ['primary', 'primary preparation failed'],

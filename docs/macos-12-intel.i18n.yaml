@@ -6,8 +6,8 @@
   en: 71563e3ef331b484
   zh: 0ecdcbf7297e8cab
 /macos-12-on-intel/compatibility:
-  en: f9c4f2f407530d7c
-  zh: 7042d39ba39b5c3b
+  en: fa73a34d07e367a4
+  zh: 92bf930be68215fa
 /macos-12-on-intel/prerequisites:
   en: 57e8763f378757d9
   zh: e15d89a7039e002c
@@ -15,14 +15,14 @@
   en: 0385651a53ccc9c5
   zh: 1a1cf5f5eb3af827
 /macos-12-on-intel/run:
-  en: c1c54c18d7eb472b
-  zh: 86b0be0bbf1008d3
+  en: b90b327820c47ed5
+  zh: 99d2768e9e259c75
 /macos-12-on-intel/implementation:
-  en: 4d475ab635231ab5
-  zh: 3dffe5fb9a78095d
+  en: 0269a6789c06cdd1
+  zh: ac8d7270c49f190c
 /macos-12-on-intel/verification-on-macos-12:
-  en: 41a89b266d22e96c
-  zh: c0d4131de5bd82c8
+  en: 3ea6e7e905b31cf1
+  zh: e4f59d0684ed1d71
 /macos-12-on-intel/remaining-limits:
-  en: c33317062f4d9ba0
-  zh: 75352b41bbd1b34f
+  en: 86f6cfb548afa4a8
+  zh: 4411ad5bfedf22b9

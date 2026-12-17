@@ -8,20 +8,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { ModuleLoader } from '@deepseek-ai/cordis-plugin-loader'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PackageManifests } from '../src/package-manifest.ts'
+import { loadTestInternal } from '../../../../scripts/test-internal-modules.ts'
 
-const require = createRequire(import.meta.url)
-const addon = require('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
-const reader = addon.requireBuiltin('internal/modules/package_json_reader') as {
+const reader = loadTestInternal('internal/modules/package_json_reader') as {
   read: (path: string, options?: { isESM: boolean; base: string; specifier: string }) => { exists: boolean; type: string }
   getPackageScopeConfig: (url: string) => { exists: boolean; type: string; pjsonPath: string }
   getNearestParentPackageJSON: (path: string) => { data: { type: string }; path: string } | undefined
 }
-const formats = addon.requireBuiltin('internal/modules/esm/get_format') as {
+const formats = loadTestInternal('internal/modules/esm/get_format') as {
   defaultGetFormatWithoutErrors(url: URL, context?: object): string | null
 }
-const binding = (addon.requireBuiltin('internal/bootstrap/realm') as {
+const realm = loadTestInternal('internal/bootstrap/realm') as {
   internalBinding(id: 'modules'): Record<string, unknown>
-}).internalBinding('modules')
+} | undefined
+const testBinding = realm === undefined
+  ? loadTestInternal('internal/test/binding') as { internalBinding(id: 'modules'): Record<string, unknown> } | undefined
+  : undefined
+const binding = realm === undefined ? testBinding?.internalBinding('modules') : realm.internalBinding('modules')
+if (binding === undefined) throw new Error('Node.js module internals are unavailable')
 
 const cleanup: Array<() => void | Promise<void>> = []
 afterEach(async () => { for (const dispose of cleanup.splice(0).reverse()) await dispose() })

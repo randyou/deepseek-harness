@@ -27,7 +27,10 @@ it.skipIf(process.platform !== 'darwin')('rejects native preparation on macOS 12
   const f = await fixture()
   host.release = '22.6.0'
   onTestFinished(() => { host.release = '23.0.0' })
-  await expect(buildNativeExecutable(f.spec)).rejects.toThrow('requires macOS 14 or later')
+  const failure = await buildNativeExecutable(f.spec).catch((error: unknown) => error)
+  expect(failure).toMatchObject({ name: 'NativeError', code: 'NATIVE_PLATFORM_UNSUPPORTED' })
+  expect(failure).toBeInstanceOf(Error)
+  expect((failure as Error).message).toContain('requires macOS 14 or later')
   expect(f.spawn).not.toHaveBeenCalled()
 })
 
@@ -147,6 +150,13 @@ it('reads an application that an Electron archive installation keeps beside app.
 
 it('names the expected directory when an installed package carries no helper application', async () => {
   const f = await fixture()
+  const noAsar = Object.getOwnPropertyDescriptor(process, 'noAsar')
+  // Electron's fs treats any `.asar` path segment as an archive; this test keeps it a plain directory.
+  Reflect.set(process, 'noAsar', true)
+  onTestFinished(() => {
+    if (noAsar === undefined) Reflect.deleteProperty(process, 'noAsar')
+    else Object.defineProperty(process, 'noAsar', noAsar)
+  })
   const installed = join(f.root, 'node_modules/@deepseek-ai/dsh-cua-macos.asar/package')
   const directory = join(installed, 'native/bin/darwin-arm64')
   await expect(prepareNativeExecutable({ ...f.spec, packageRoot: installed })).rejects.toThrow(

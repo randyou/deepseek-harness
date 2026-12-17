@@ -1,3 +1,5 @@
 #!/bin/sh
 export ELECTRON_RUN_AS_NODE=1
-exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals "$@"
+# Node mode is not a bundled Electron app; keep CLI parsers on Node's argument layout.
+exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals \
+  --import 'data:text/javascript,process.defaultApp=true' "$@"

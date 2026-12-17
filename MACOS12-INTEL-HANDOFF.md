@@ -4,63 +4,49 @@
 
 ## 当前状态
 
-- 基线：上游 `master` 提交 `d87fa15ef2c744cab21b4684eb7bd3d882c36a39`，仓库版本 `0.3.0-rc.3`。
-- 远程 fork：[randyou/deepseek-harness](https://github.com/randyou/deepseek-harness)，分支 [`feat/macos-12-intel`](https://github.com/randyou/deepseek-harness/tree/feat/macos-12-intel)。后续 agent 从该 fork 克隆即可：`git clone --branch feat/macos-12-intel https://github.com/randyou/deepseek-harness.git`。
-- 分支：`feat/macos-12-intel`。本目录中的 macOS 12 Intel 适配、测试、指南、报告与本文档提交在该分支；不要直接修改 `master`。
-- 适配补丁：[macos12-intel.patch](macos12-intel.patch)，29 个文件，+697/-49 行，83,119 字节。补丁 SHA-256 为 `ad96f4c435e5cf5bf00bb4f529c8d3fbe4af54908d789b9a52b915bacc024e9c`。补丁是给上游洁净基线的可审查交付物，分支里的实际文件已包含这些修改，**不要再次应用该补丁**。
-- 目标平台：macOS 12.7.2，Intel x86_64。已实际验证的主机是 Intel x86_64、macOS **12.7.6**（Darwin 21.6.0），不是 12.7.2；12.7.2 上的整套验收仍待做。
-- 结论：核心安装、构建、CLI、Web 与 HMR 加载路径已实现并取得实机证据；桌面窗口交互、最终改动后的完整构建和打包仍未验收。Computer Use 的原生辅助程序/动画与可选 CUA 驱动要求更高 macOS 版本，macOS 12 上不可用，这是已明确报告的剩余限制，不是静默跳过。
+- 基线：上游 `master` 的 `0.3.0-rc.3` 发布线。当前分支为 `feat/macos-12-intel`，远程 fork 为 [randyou/deepseek-harness](https://github.com/randyou/deepseek-harness)。后续 agent 应直接克隆该分支，不要复制旧工作树或旧 `.git`。
+- 目标平台：macOS 12.7.2 Intel x86_64。本次全部实机验证在 macOS **12.7.6**（Darwin 21.6.0、Intel Core i7-6820HQ、16 GiB、Command Line Tools 12.0.0）完成；12.7.2 点版本未取得验证。
+- 结论：核心安装、构建、类型检查、聚焦测试、hygiene、Web 鉴权、Desktop 窗口/设置/插件页与 IPC 更新状态、未签名 Intel DMG 打包和挂载启动均已实现并取得实机证据。剩余工作是 macOS 12.7.2 点版本复验、Developer ID 签名/公证发布、Computer Use 原生能力和交互式 HMR 重载验证。
+- 适配补丁：[macos12-intel.patch](macos12-intel.patch)，41 个文件，+858/-93 行，1,686 行、110,175 字节，SHA-256 为 `e54e7d9eddc7fbfe2d73196088850234ec0a333f8926f0caf4b908406319cc03`。补丁已通过洁净基线正向 `git apply --check` 和当前工作树反向 `git apply --check --reverse`；分支中的实际文件已包含这些修改，**不要再次应用该补丁**。
 
-## 交付文件
-
-| 文件 | 用途 |
-| --- | --- |
-| [macos12-intel.patch](macos12-intel.patch) | 面向洁净上游基线的统一补丁，含全部平台适配与测试。 |
-| [MACOS12-INTEL-REPORT.md](MACOS12-INTEL-REPORT.md) | 逐文件改动原因、根因分析、验证范围、风险和替代方案。 |
-| [docs/macos-12-intel.zh.md](docs/macos-12-intel.zh.md) / [docs/macos-12-intel.md](docs/macos-12-intel.md) | 目标机从零安装、构建、运行和预期输出。两文件由配对校验覆盖，代码块必须保持逐字节一致。 |
-| [scripts/macos12/bootstrap-intel.sh](scripts/macos12/bootstrap-intel.sh) | 下载并校验 Electron 43.9.2、pnpm 11.28.5、Electron 内嵌 Node.js 24.23.0 头文件，生成包装命令。 |
-| [scripts/primary-runtime/macos12-electron-node.sh](scripts/primary-runtime/macos12-electron-node.sh) | 打包后的 primary runtime 使用 Electron Node 模式的入口。 |
-
-工作区的 `.cache/`、`node_modules/`、`lib/`、`.desktop-build/`、临时基线副本、下载压缩包和构建日志是忽略文件或验证产物，不应提交。Windows 上的旧工作树是部分克隆，且其 `.git/index` 曾因中断的 reset 缺失/为空；后续 agent 应**重新克隆已推送分支**，不要复制或复用这个 `.git` 目录，也不要依赖旧工作树的 `git status`。
+工作区的 `.cache/`、`node_modules/`、`lib/`、`.desktop-build/`、临时基线副本、下载压缩包和构建日志均为忽略文件或验证产物，不应提交。所有凭据、令牌、私有 IP 和本机路径不得写入提交或文档。
 
 ## 已完成内容
 
-1. Electron 43.9.2 是最后支持 macOS 12 的主版本；适配通过 `ELECTRON_RUN_AS_NODE=1` 使用其内嵌 Node.js 24.23.0，满足根 `package.json` 的 Node.js `>=24.22.3` 下限。引导脚本固定版本并验证 SHA-256，生成的 `node`/`pnpm` 包装器带 `--expose-internals`。
-2. Desktop 开发启动、运行时准备、primary runtime、electron-builder 打包统一使用 Electron 模式；新增 `DSH_DESKTOP_ELECTRON_PATH`、`DSH_NODE_INCLUDE` 环境变量以使用显式工具链路径。没有改变 npm 依赖版本、锁文件、CLI、配置格式或协议。
-3. `node-addon-require-builtin@0.1.10` 不支持 Electron 43.9.2 指纹。Cordis Loader 和 profile 解析器在 Electron 下直接用 Node.js 内部模块；HMR 在 `internal/bootstrap/realm` 不可用时回退到 `internal/test/binding`。警告 `internal/test/binding` 仅用于内部测试属于已知现象。
-4. `native/system` 使用 `DSH_NODE_INCLUDE` 指向的 Electron 内嵌 Node.js 头文件编译 Node-API v8 插件；保留原生 Node.js 构建路径。
-5. macOS Computer Use 辅助程序和 Swift 动画器要求 macOS 14，可选 `@trycua/cua-driver-darwin-x64` 0.28.0 要求 macOS 13。构建和运行时会在这些位置明确报告并跳过辅助程序/动画构建或报告不可用，其他能力继续构建。
-6. 测试覆盖运行时选择、打包准备、primary runtime、profile 解析器与 HMR 回退。`apps/desktop/tests/dev.spec.ts` 显式清除从外部继承的 `DSH_DESKTOP_ELECTRON_PATH`，避免真实工具链环境变量覆盖测试夹具。`docs/development.md`、`docs/development.zh.md` 与 README 的平台说明也同步更新。
+1. Electron 43.9.2 是最后支持 macOS 12 的主版本，内嵌 Node.js 24.23.0，满足仓库 Node.js `>=24.22.3` 下限。引导脚本固定版本并校验 SHA-256；生成的 `node`/`pnpm` 包装器传入 `--expose-internals`，并通过内联 `--import` 预加载设置 `process.defaultApp = true`。
+2. `process.defaultApp = true` 使 yargs 等 CLI 解析器在 Electron Node 模式下沿用 Node 的脚本参数布局；没有它，electron-builder 会把自身 `cli.js` 当作未知位置参数。`scripts/primary-runtime/macos12-electron-node.sh` 与 `apps/desktop/scripts/node-bin/node` 使用相同参数。
+3. `node-addon-require-builtin@0.1.10` 拒绝 Electron 43.9.2 指纹。Cordis Loader、profile 解析器和 HMR 包清单钩子在 `--expose-internals` 下直接使用 Node.js 内部模块；HMR 在 `internal/bootstrap/realm` 不可用时回退到 `internal/test/binding`，并会打印内部测试警告，这是已知现象。
+4. 测试运行器在 Electron Node 下保留 `--expose-internals`（`vitest.shared.ts`），直接访问内部模块的测试改用 `scripts/test-internal-modules.ts` 探测辅助，避免触发不兼容 addon。
+5. Desktop 开发启动、运行时准备、primary runtime 与 electron-builder 统一使用 Electron 43.9.2。`prepare-runtime.ts` 在解压 Electron 时临时关闭 Electron 的 ASAR 拦截以正常写入 `default_app.asar`；`package-target.ts` 仅为 electron-builder 设置 `ELECTRON_NO_ASAR=1`；`verify-runtime-archive.ts` 仅在父进程归档校验时切换该设置，最终 smoke 进程保持 ASAR 支持启用。
+6. `prepare-dsh.ts` 在 macOS x64 的 primary-runtime smoke 中显式传入已准备的 Electron 路径；`runtime-payload-smoke.mjs` 在 Electron 暴露内部模块时使用 `require`，普通 Node.js 继续验证预编译 addon。
+7. `native/system` 使用 `DSH_NODE_INCLUDE` 指向的 Electron 内嵌 Node.js 头文件编译 Node-API v8 插件；没有改动依赖版本、锁文件、CLI、配置格式或协议。
+8. `cua-macos` 原生辅助程序在 Darwin 内核低于 23 时抛出代码为 `NATIVE_PLATFORM_UNSUPPORTED` 的 `NativeError`；动画器构建和 Desktop 准备阶段会明确发出警告并跳过。可选 `@trycua/cua-driver-darwin-x64` 0.28.0 要求 macOS 13，同样不可用。
+9. 解析插件资源的脚本（`verify-package-meta`、`dev:bundle-registry`、`gen-official-bundle-catalog`、`verify-official-bundle-catalog`）使用 `node --import tsx/esm`，避免 `tsx` 重写参数时丢失 `--expose-internals`。
 
-## 已有验证证据（不要重复当成最终验收）
+## 已执行验证证据
 
-- 真实 Intel macOS 12.7.6 主机完成引导脚本，输出 `macOS 12 Intel toolchain is ready at ...`；`pnpm --version` 为 `11.28.5`。
-- 该主机 `pnpm install --frozen-lockfile` 成功；选择新版 Command Line Tools 后 `pnpm run build` 退出码 0，输出 `run-gates: 10 passed, 0 failed, 0 skipped`，并输出 `PASS native addon`。
-- `pnpm dsh web --help` 成功；真实 Web 启动后未认证请求返回 HTTP 401，带令牌 URL 返回 303 并设置 Cookie，跟随重定向返回 HTTP 200，页面标题 `DSH Local Build`。
-- HMR 包清单失效入口在 Electron 43.9.2 下运行并输出 `HMR_INVALIDATE_OK`（同时打印 `internal/test/binding` 警告）。
-- Windows 最终工作树 `pnpm run typecheck` 通过 5/5；Desktop 聚焦测试 5 个文件通过、`56 passed | 4 skipped`，其中 `dev.spec.ts` 为 9/9；修改过的 TypeScript 文件 oxlint 无警告/错误。最终补丁正向和反向 `git apply --check` 成功，应用后 29 个文件哈希与工作树一致。
+- `sh scripts/macos12/bootstrap-intel.sh` 成功；包装 `node` 报告 `v24.23.0` 且 `process.defaultApp === true`，`pnpm --version` 为 `11.28.5`。
+- `pnpm install --frozen-lockfile` 完成（锁文件未变）。
+- `pnpm run build` 输出 `run-gates: 10 passed, 0 failed, 0 skipped`，并实际编译 `native/system` Node-API 插件与 shared-texture x64 原生模块；Computer Use 动画器按预期跳过。
+- `pnpm run typecheck` 通过 5/5。
+- 聚焦测试通过：Desktop/runtime 7 个文件 63 个测试；profile-resolution/HMR/Computer Use 5 个文件 130 个测试；`profile-resolution.spec.ts` 与 `linked-resolution-matrix.spec.ts` 共 5,033 个测试；最终 `native-build.spec.ts` 与 `package-manifest.spec.ts` 72 个测试；`runtime-preparation.spec.ts` 16 个测试；`package-target.spec.ts` 与 `package-macos.spec.ts` 25 个测试。
+- `pnpm run lint` 在原生 Node.js 22.24.0 下退出 0（仅有仓库 Node 版本下限警告，无 lint 诊断）。Oxlint 1.81.0 的 JS 插件后端在 Electron 43.9.2 Node 模式下会 SIGTRAP，故默认 Electron 运行时无法执行该命令。
+- `pnpm run hygiene` 通过 34/34 个 gate。
+- Web 实际启动与鉴权通过：未认证请求 HTTP 401（`Connect to this Host`），令牌 URL HTTP 303 并设置 Cookie，跟随重定向 HTTP 200，标题 `<title>DSH Local Build</title>`；日志包含预期的 `cua-macos` macOS 14 要求。
+- Desktop 开发窗口在 Aqua 会话中启动，默认工作区、设置页、插件页正常渲染；IPC 更新状态为 `phase: idle`、渠道 `stable`、协议版本 1，设备信息为 `platform=darwin; os=12.7.6; app_arch=x64`。
+- `pnpm run package:desktop:mac:x64:unsigned` 成功并输出最终 `DMG:` 行。DMG 为 262 MB，内含 966 MB 的 `DeepSeek Harness.app`；主可执行文件为 `x86_64`，`LSMinimumSystemVersion` 为 12.0，`codesign --verify --deep --strict` 通过（ad-hoc、hardened runtime）。
+- 挂载该 DMG 后直接从只读卷启动 `DeepSeek Harness.app`，主窗口 `dsh-app://app/` 正常加载，默认工作区与输入区渲染成功，IPC 更新状态与设备信息正常。
 
-## 交接时仍待完成
+最终一次 `pnpm run package:desktop:mac:x64:unsigned` 在最终代码与文档同步后执行并通过；生成的 DMG（262 MB，SHA-256 `cb04c7353787254818af98ba65519664b5d6fe9d1ca59ec25626ddeed7ea02ad`）已挂载并直接从只读卷启动，主窗口、默认工作区与 IPC 更新状态正常。
 
-### P0：重建并确认最终状态
+## 仍待完成
 
-1. 在新位置从用户远程克隆该分支，确认 `git status --short` 为空，记录 `git rev-parse HEAD`、`uname -m`、`sw_vers`、`uname -r`、`xcrun clang --version` 和 `node`/`pnpm` 版本。若是 macOS 12.7.2 主机，优先在该机完成本清单；若仍只有 12.7.6，则保留这一差异并在验收结果中明确写“未在 12.7.6 之外的 12.7.x 点版本验证”。
-2. 在干净克隆中按[中文安装指南](docs/macos-12-intel.zh.md)从零执行 bootstrap、环境导出、`pnpm install --frozen-lockfile`、`pnpm run build`。如果旧 Xcode 报 `invalid version number in '-mmacosx-version-min=11.0'`，在当前 shell 执行 `export DEVELOPER_DIR=/Library/Developer/CommandLineTools` 再重试；不要把这个环境选择写死到仓库配置。保存完整退出码、架构、工具链版本与 `run-gates` 汇总。
-3. 最终成功构建必须包含最后一次 HMR 回退和 `dev.spec.ts` 夹具修正；上一轮 Intel 成功完整构建早于这两项变更。随后重跑 `pnpm run typecheck` 与相关的 Desktop、HMR、primary runtime 测试，不再用较早的成功代替最终结果。
-4. 重新执行 Web 实际启动/鉴权验证，并记录 `cua-macos` 关于 macOS 14 的提示。若需真实模型请求，只在 Mac 环境或本机未跟踪的 `.env` 中配置 `DEEPSEEK_API_KEY`；不要提交任何凭据、私有 IP 或本机路径。
-
-### P1：此前未运行的验收路径
-
-1. 运行 `pnpm run typecheck`、`pnpm run lint`、聚焦测试和（资源允许时）`pnpm run hygiene`；记录哪些通过、哪些因网络、签名或 macOS 12 上游能力限制没有通过。
-2. 在 Intel Mac 实际启动 Desktop：`pnpm run dev:desktop`（先构建再启动）或构建后的 `pnpm run start:desktop`。验证主窗口打开、加载工作区、设置与 IPC/更新检查中不依赖 macOS 14 的部分；截图、日志和失败堆栈要存入交接记录。若窗口崩溃，优先区分 Electron 最低系统限制、GPU/架构问题、应用未签名隔离属性与 DSH 代码问题。
-3. 运行 `pnpm package:desktop:mac:x64:unsigned` 并实际挂载/启动生成的 Intel DMG；再运行 `pnpm package:desktop:mac:x64:dir` 做应用目录验证。记录生成路径、产物架构（`file`/`lipo -info`）、启动结果和 quarantine/签名提示。未签名产物只用于本地验证，不代表可发布；签名、公证和发布需要 owner 的 Apple 凭据以及上游发布流程。
-4. 在导出真实 `DSH_DESKTOP_ELECTRON_PATH` 的同一个 shell 下重跑 `apps/desktop/tests/dev.spec.ts`，确认新夹具仍隔离外部环境并 9/9 通过；Windows 的结果不能替代这次实机确认。
-
-### P2：平台能力边界与继续开发方向
-
-- macOS 12 上 Computer Use 的截图、控制、绘制和 Swift 动画不保证可用。不要用删除测试、改平台检测为支持或静默 catch 来“通过”。若产品要求该能力，应基于上游源码以 macOS 12 deployment target 重编译辅助程序和驱动，并在 Intel macOS 12 上分别验证；这属于新的开发工作，必须另开变更并记录风险。
-- 若最终构建/桌面运行仍失败，先在失败机器上收集最小日志和可复现命令，再改代码。优先检查：`DEVELOPER_DIR` 是否选中新 CLT、`DSH_NODE_INCLUDE` 是否指向 `.cache/dsh-macos12/node-headers/include/node`、Node/Electron 实际版本、产物架构、是否错误地对上游补丁重复 `git apply`。
-- 任何新修改应保持平台适配范围，不无关重构、不改现有对外接口/配置格式，更新相应测试与双语指南；提交前关注根 [AGENTS.md](AGENTS.md) 与 `docs/AGENTS.md`，不要把本交接文档当成产品文档或模型可见提示。
+1. **macOS 12.7.2 点版本复验**：在真正的 Intel macOS 12.7.2 主机或虚拟机上执行构建、聚焦测试、`pnpm run hygiene`、Web 鉴权、Desktop 启动和未签名 DMG 打包及挂载启动。本次仅验证了 12.7.6。
+2. **正式签名与发布**：Developer ID 签名、公证和更新源发布需要 owner 的 Apple 凭据与上游发布流程；未签名的本地 DMG 不代表可发布产物。需要开发者凭据的签名 `package:desktop:mac:x64:dir` 流程未单独运行。
+3. **Computer Use 原生能力**：macOS 12 上不可用；若产品要求该能力，应基于上游源码以 macOS 12 deployment target 重编译辅助程序和驱动，并逐项验证系统框架 API。不要通过删除测试、修改平台检测或静默 catch 来伪装通过。
+4. **交互式 HMR 重载**：已验证 HMR 包清单失效入口，但未在 Desktop 窗口内执行交互式文件变更重载。正式使用前应在目标 Desktop 窗口验证热更新。
+5. **Oxlint JS 插件**：在当前 macOS 12 + Electron 43.9.2 组合下不可用；需要原生 Node.js 运行时（本次用 Node.js 22.24.0 验证）或更新的 macOS 环境。不要修改 `.oxlintrc.json` 绕过或删除 JS 插件。
+6. **直接使用 `tsx` CLI 的脚本**：`tsx script.ts` 会丢失 `--expose-internals`。若脚本实例化 Cordis Loader 或解析插件资源，请改用 `node --import tsx/esm script.ts`，或在受支持的 Node.js 运行时下执行。
 
 ## 快速环境检查
 
@@ -69,7 +55,7 @@ git status --short
 uname -m                    # 期望 x86_64
 sw_vers                     # 期望 ProductVersion 12.7.x
 uname -r                    # Darwin 21.x
-xcrun clang --version
+DEVELOPER_DIR=/Library/Developer/CommandLineTools xcrun clang --version
 pnpm --version              # 期望 11.28.5（从仓库引导脚本生成的 PATH）
 node --version              # 期望 v24.23.0（Electron 的 Node 模式）
 printf '%s\n' "$DSH_DESKTOP_ELECTRON_PATH" "$DSH_NODE_INCLUDE"
@@ -77,4 +63,4 @@ printf '%s\n' "$DSH_DESKTOP_ELECTRON_PATH" "$DSH_NODE_INCLUDE"
 
 ## 最后更新
 
-2026-12-17，适配提交准备交接时。Intel 实机验证主机随后已不可达；访问方式与凭据请向仓库 owner 获取，不要假定它仍在线或把其地址写入提交。
+2026-12-17：在 Intel macOS 12.7.6 实机上完成最终构建、类型检查、聚焦测试、hygiene、Web 鉴权、Desktop 启动、未签名 DMG 打包与挂载启动验证，并同步更新实现、测试、双语指南、报告与补丁。

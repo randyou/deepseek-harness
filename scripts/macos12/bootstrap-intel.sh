@@ -93,7 +93,9 @@ cat > "$cache/bin/node" <<'EOF'
 runtime="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)" || exit 1
 export ELECTRON_RUN_AS_NODE=1
 export DSH_NODE_INCLUDE="$runtime/node-headers/include/node"
-exec "$runtime/electron/Electron.app/Contents/MacOS/Electron" --expose-internals "$@"
+# Node mode must not look like a bundled Electron app to CLI argument parsers such as yargs.
+exec "$runtime/electron/Electron.app/Contents/MacOS/Electron" --expose-internals \
+  --import 'data:text/javascript,process.defaultApp=true' "$@"
 EOF
 cat > "$cache/bin/pnpm" <<'EOF'
 #!/bin/sh

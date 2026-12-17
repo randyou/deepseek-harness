@@ -1,5 +1,5 @@
 diff --git a/README.i18n.yaml b/README.i18n.yaml
-index 5ce56b7a613a0709b4ccde53711317f34e5abdb0..cb85d0bd1fc5be9437c280529e5f2812ccacde0f 100644
+index 5ce56b7a61..cb85d0bd1f 100644
 --- a/README.i18n.yaml
 +++ b/README.i18n.yaml
 @@ -15,8 +15,8 @@
@@ -14,33 +14,33 @@ index 5ce56b7a613a0709b4ccde53711317f34e5abdb0..cb85d0bd1fc5be9437c280529e5f2812
    en: 20acf6451fdc869b
    zh: d06246dd019ecef7
 diff --git a/README.md b/README.md
-index 7941e30f7bdca9391befe39b9115d211157fa42d..defb3dfa85c36cfcea5a94c47a62ae5de6d2dec9 100644
+index 7941e30f7b..defb3dfa85 100644
 --- a/README.md
 +++ b/README.md
 @@ -40,6 +40,8 @@ pnpm dsh web
- 
+
  `pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
- 
+
 +For Intel Macs running macOS 12.7.2, follow the [macOS 12 Intel guide](docs/macos-12-intel.md) to bootstrap the compatible runtime before installing and building.
 +
  ## Community and support
- 
+
  - Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
 diff --git a/README.zh.md b/README.zh.md
-index 3adc57ce89b3c30e6a6dbaa14dc35df944d52926..c0b1e4e6a496f783e35652ee2d2012d7d312aa28 100644
+index 3adc57ce89..c0b1e4e6a4 100644
 --- a/README.zh.md
 +++ b/README.zh.md
 @@ -44,6 +44,8 @@ pnpm dsh web
- 
+
  `pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
- 
+
 +运行 macOS 12.7.2 的 Intel Mac 请遵循 [macOS 12 Intel 指南](docs/macos-12-intel.zh.md)，在安装和构建前引导兼容运行时。
 +
  ## 社区与支持
- 
+
  - 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。
 diff --git a/apps/desktop/scripts/build-cua-animator.ts b/apps/desktop/scripts/build-cua-animator.ts
-index ead523986511047635120c2f933b66f51ad7eb40..dcdf14655c8491cf7c9f1f6f1bdf306f335acfa9 100644
+index ead5239865..dcdf14655c 100644
 --- a/apps/desktop/scripts/build-cua-animator.ts
 +++ b/apps/desktop/scripts/build-cua-animator.ts
 @@ -2,6 +2,7 @@
@@ -50,7 +50,7 @@ index ead523986511047635120c2f933b66f51ad7eb40..dcdf14655c8491cf7c9f1f6f1bdf306f
 +import { release as kernelRelease } from 'node:os'
  import { join } from 'node:path'
  import { matchingArchitecture, nativeBuildEnvironment } from './native-package-builds.mjs'
- 
+
 @@ -12,6 +13,10 @@ import { matchingArchitecture, nativeBuildEnvironment } from './native-package-b
  export function buildCuaAnimator(root: string, target: { platform: string; arch: string }): void {
    const plugin = join(root, 'node_modules/@deepseek-ai/dsh-cua-animations')
@@ -64,7 +64,7 @@ index ead523986511047635120c2f933b66f51ad7eb40..dcdf14655c8491cf7c9f1f6f1bdf306f
      { cwd: plugin, env: nativeBuildEnvironment(target.arch), stdio: 'inherit' })
 diff --git a/apps/desktop/scripts/desktop-electron.d.mts b/apps/desktop/scripts/desktop-electron.d.mts
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e751d2c7c5f837a4f277b9978a10b02cd7006b5
+index 0000000000..1e751d2c7c
 --- /dev/null
 +++ b/apps/desktop/scripts/desktop-electron.d.mts
 @@ -0,0 +1,18 @@
@@ -88,7 +88,7 @@ index 0000000000000000000000000000000000000000..1e751d2c7c5f837a4f277b9978a10b02
 +export function desktopElectronOverride(value: string | undefined): string | undefined
 diff --git a/apps/desktop/scripts/desktop-electron.mjs b/apps/desktop/scripts/desktop-electron.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..327a4ad09bfdec4b59baa5f1dcf1762dfab00c7a
+index 0000000000..327a4ad09b
 --- /dev/null
 +++ b/apps/desktop/scripts/desktop-electron.mjs
 @@ -0,0 +1,34 @@
@@ -127,7 +127,7 @@ index 0000000000000000000000000000000000000000..327a4ad09bfdec4b59baa5f1dcf1762d
 +  return value
 +}
 diff --git a/apps/desktop/scripts/dev.ts b/apps/desktop/scripts/dev.ts
-index 8d51830d4a95fa63514b084f9b14aca4b2ad4bca..0eac4946e47513c46190ab2554400c62489d23fb 100644
+index 8d51830d4a..0eac4946e4 100644
 --- a/apps/desktop/scripts/dev.ts
 +++ b/apps/desktop/scripts/dev.ts
 @@ -8,6 +8,7 @@ import { parseArgs } from 'node:util'
@@ -141,7 +141,7 @@ index 8d51830d4a95fa63514b084f9b14aca4b2ad4bca..0eac4946e47513c46190ab2554400c62
 @@ -58,10 +59,15 @@ async function runPackageScript(script: string, cwd: string): Promise<void> {
    await run(process.execPath, [packageManager, 'run', script], cwd)
  }
- 
+
 -async function launchElectron(): Promise<void> {
 -  const require = createRequire(import.meta.url)
 -  const electron: unknown = require('electron')
@@ -188,10 +188,10 @@ index 8d51830d4a95fa63514b084f9b14aca4b2ad4bca..0eac4946e47513c46190ab2554400c62
 +  await preparePrimaryRuntime({ electronNode: { executable: electronExecutable, version: release.nodeVersion } })
 +  await launchElectron(electronExecutable)
  }
- 
+
  await main().catch((error: unknown) => {
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index 321fae7ee652a39e703cfe5afe1a2c9585e7a622..fb478efe10aba8a72c858c277decb7ff65f8cf6b 100644
+index 321fae7ee6..fb478efe10 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
 @@ -29,6 +29,7 @@ import { resolveDesktopBuildCommit } from './desktop-build-commit.mjs'
@@ -218,13 +218,56 @@ index 321fae7ee652a39e703cfe5afe1a2c9585e7a622..fb478efe10aba8a72c858c277decb7ff
      electronFuses: { runAsNode: true },
      beforeBuild: async () => {
        if (resolvedPlatform !== 'win32') return true
+diff --git a/apps/desktop/scripts/node-bin/node b/apps/desktop/scripts/node-bin/node
+index ad241722b7..b53be63695 100755
+--- a/apps/desktop/scripts/node-bin/node
++++ b/apps/desktop/scripts/node-bin/node
+@@ -1,3 +1,5 @@
+ #!/bin/sh
+ export ELECTRON_RUN_AS_NODE=1
+-exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals "$@"
++# Node mode is not a bundled Electron app; keep CLI parsers on Node's argument layout.
++exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals \
++  --import 'data:text/javascript,process.defaultApp=true' "$@"
+diff --git a/apps/desktop/scripts/package-target.ts b/apps/desktop/scripts/package-target.ts
+index 0142f9d745..d92696c8f5 100644
+--- a/apps/desktop/scripts/package-target.ts
++++ b/apps/desktop/scripts/package-target.ts
+@@ -448,7 +448,11 @@ export async function packageTarget(
+     DSH_DESKTOP_TARGET_ARCH: target.arch,
+   }
+   const downloadEnv = macOSDownloadEnvironment(targetEnv, mac?.downloadProxy)
+-  const electronBuilderEnv = desktopElectronBuilderEnvironment(downloadEnv, invocation.unsigned)
++  const electronBuilderEnv: NodeJS.ProcessEnv = {
++    ...desktopElectronBuilderEnvironment(downloadEnv, invocation.unsigned),
++    // electron-builder hashes its .asar output through regular fs; Node-mode Electron must treat it as a file.
++    ELECTRON_NO_ASAR: '1',
++  }
+   if (target.platform === 'win32') {
+     electronBuilderEnv.ELECTRON_BUILDER_COMPRESSION_LEVEL = String(resolveWindowsPackageSettings(environment).compressionLevel)
+   }
+diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
+index f1acddb8a8..e6d93fc8db 100644
+--- a/apps/desktop/scripts/prepare-dsh.ts
++++ b/apps/desktop/scripts/prepare-dsh.ts
+@@ -189,7 +189,9 @@ async function main(): Promise<void> {
+       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:primary-native', () => signMacOSRuntime(join(RUNTIME_ROOT, 'primary-runtime'), resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch, cacheDirectory, 'primary'))
+     }
+     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:manifests', () => prepareRuntimeManifests(DSH_OUTPUT_ROOT))
+-    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:primary-smoke', async () => smokePrimaryRuntime(join(RUNTIME_ROOT, 'primary-runtime')))
++    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:primary-smoke', async () => {
++      smokePrimaryRuntime(join(RUNTIME_ROOT, 'primary-runtime'), targetName === 'mac-x64' ? NODE : undefined)
++    })
+     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:write-descriptor', async () => {
+       const writeRuntime = target.platform === 'win32' ? writeDesktopRuntimeAsync : writeDesktopRuntime
+       return writeRuntime(DSH_OUTPUT_ROOT, release, packageSet.packages.map(entry => entry.name), target)
 diff --git a/apps/desktop/scripts/prepare-primary-runtime.ts b/apps/desktop/scripts/prepare-primary-runtime.ts
-index 44484baefcbd3947ad230d6708a08e44ab87b42b..06eaa7acbe9052260d5a7e97ad5a58c699661ca4 100644
+index 44484baefc..06eaa7acbe 100644
 --- a/apps/desktop/scripts/prepare-primary-runtime.ts
 +++ b/apps/desktop/scripts/prepare-primary-runtime.ts
 @@ -1,35 +1,65 @@
  /** Desktop resource locations and signing-aware verification for the shared runtime builder. */
- 
+
 -import { readFileSync } from 'node:fs'
 +import { execFileSync } from 'node:child_process'
 +import { existsSync, readFileSync } from 'node:fs'
@@ -235,7 +278,7 @@ index 44484baefcbd3947ad230d6708a08e44ab87b42b..06eaa7acbe9052260d5a7e97ad5a58c6
 -import { resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 +import { preparedElectronExecutable, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths, desktopTargetPlatform } from './desktop-build-paths.mjs'
  import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
- 
+
 +/** Desktop primary runtime inputs that differ for an Intel macOS 12 build. */
 +export interface PrepareDesktopPrimaryRuntimeOptions {
 +  /** Signed Windows packaging defers execution until its supervised signing stage. */
@@ -277,7 +320,7 @@ index 44484baefcbd3947ad230d6708a08e44ab87b42b..06eaa7acbe9052260d5a7e97ad5a58c6
 +  })
 +  if (!options.deferSmoke) smokePrimaryRuntime(join(paths.runtime, 'primary-runtime'), electronNode?.executable)
  }
- 
+
  /**
   * Verify Desktop's complete payload after preparation or platform signing.
   * @param root - Final payload directory, including any platform signatures.
@@ -295,10 +338,10 @@ index 44484baefcbd3947ad230d6708a08e44ab87b42b..06eaa7acbe9052260d5a7e97ad5a58c6
 +  if (electronExecutable !== undefined) environment.DSH_DESKTOP_NODE_EXECUTABLE = electronExecutable
 +  smokePayload(root, environment)
  }
- 
+
  if (import.meta.main) await preparePrimaryRuntime()
 diff --git a/apps/desktop/scripts/prepare-runtime.ts b/apps/desktop/scripts/prepare-runtime.ts
-index 26a1d34b1c149606738b4639981e1e712962a7dd..282564e3367050226a76b44c2ec2c937449702d0 100644
+index 26a1d34b1c..c323b93c3c 100644
 --- a/apps/desktop/scripts/prepare-runtime.ts
 +++ b/apps/desktop/scripts/prepare-runtime.ts
 @@ -9,6 +9,7 @@ import { downloadArtifact } from '@electron/get'
@@ -309,10 +352,10 @@ index 26a1d34b1c149606738b4639981e1e712962a7dd..282564e3367050226a76b44c2ec2c937
  import { packagingStep } from './packaging-step.mjs'
  import { preparePrimaryRuntime } from './prepare-primary-runtime.ts'
  import { prepareDesktopCli } from './prepare-cli.ts'
-@@ -19,18 +20,20 @@ const RUNTIME_ROOT = BUILD_PATHS.runtime
- 
+@@ -19,18 +20,28 @@ const RUNTIME_ROOT = BUILD_PATHS.runtime
+
  type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
- 
+
 -/** Extract the target Electron distribution and return its embedded Node version. */
 -async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
 +/** Extract the target Electron distribution and return its executable and embedded Node version. */
@@ -323,8 +366,18 @@ index 26a1d34b1c149606738b4639981e1e712962a7dd..282564e3367050226a76b44c2ec2c937
 +  const version = desktopElectronVersion(platform, arch, installedVersion)
    const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
      () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
-   rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
-   await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
+-  rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
+-  await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
++  const noAsar = Object.getOwnPropertyDescriptor(process, 'noAsar')
++  // Electron's Node.js fs treats `.asar` path segments as archives; extraction writes default_app.asar as a plain file.
++  Reflect.set(process, 'noAsar', true)
++  try {
++    rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
++    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
++  } finally {
++    if (noAsar === undefined) Reflect.deleteProperty(process, 'noAsar')
++    else Object.defineProperty(process, 'noAsar', noAsar)
++  }
    const executable = preparedElectronExecutable(BUILD_PATHS.electron, platform)
 -  return execFileSync(executable, ['-p', 'process.versions.node'], {
 +  const nodeVersion = execFileSync(executable, ['-p', 'process.versions.node'], {
@@ -332,9 +385,9 @@ index 26a1d34b1c149606738b4639981e1e712962a7dd..282564e3367050226a76b44c2ec2c937
    }).trim()
 +  return { executable, nodeVersion }
  }
- 
+
  function prepareCli({ platform, arch }: DesktopTarget): void {
-@@ -53,17 +56,25 @@ async function main(): Promise<void> {
+@@ -53,17 +64,25 @@ async function main(): Promise<void> {
    const target = desktopTargetPlatform(resolveDesktopBuildTarget())
    rmSync(RUNTIME_ROOT, { recursive: true, force: true })
    mkdirSync(RUNTIME_ROOT, { recursive: true })
@@ -366,9 +419,32 @@ index 26a1d34b1c149606738b4639981e1e712962a7dd..282564e3367050226a76b44c2ec2c937
    }
    const { pnpm } = await readPrimaryRuntime(join(RUNTIME_ROOT, 'primary-runtime'))
    if (pnpm === undefined) throw new Error('desktop runtime: primary-runtime manifest has no pnpm version')
+diff --git a/apps/desktop/scripts/verify-runtime-archive.ts b/apps/desktop/scripts/verify-runtime-archive.ts
+index 9ee06a49ed..cdb9c35ebd 100644
+--- a/apps/desktop/scripts/verify-runtime-archive.ts
++++ b/apps/desktop/scripts/verify-runtime-archive.ts
+@@ -12,6 +12,18 @@ import type { DesktopRuntimeDescriptor, DesktopRuntimeFile } from '../src/runtim
+  * @returns Resolves when bytes, file membership and meaningful executable permissions match.
+  */
+ export async function verifyRuntimeArchive(archivePath: string, expected: DesktopRuntimeDescriptor): Promise<void> {
++  const noAsar = Object.getOwnPropertyDescriptor(process, 'noAsar')
++  // `readAsar` opens the archive itself through regular fs; Electron's wrapper must treat it as a file.
++  Reflect.set(process, 'noAsar', true)
++  try {
++    await verifyArchiveFile(archivePath, expected)
++  } finally {
++    if (noAsar === undefined) Reflect.deleteProperty(process, 'noAsar')
++    else Object.defineProperty(process, 'noAsar', noAsar)
++  }
++}
++
++async function verifyArchiveFile(archivePath: string, expected: DesktopRuntimeDescriptor): Promise<void> {
+   const archive = await readAsar(archivePath)
+   const descriptor = await archive.readFile(join('dsh', 'desktop-runtime.json'))
+   if (!descriptor.equals(Buffer.from(`${JSON.stringify(expected, undefined, 2)}\n`))) {
 diff --git a/apps/desktop/tests/desktop-electron.spec.ts b/apps/desktop/tests/desktop-electron.spec.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..b47bd691ea72bbb3e230215abfae9ec94e298b8c
+index 0000000000..b47bd691ea
 --- /dev/null
 +++ b/apps/desktop/tests/desktop-electron.spec.ts
 @@ -0,0 +1,25 @@
@@ -398,7 +474,7 @@ index 0000000000000000000000000000000000000000..b47bd691ea72bbb3e230215abfae9ec9
 +  } finally { await rm(root, { recursive: true, force: true }) }
 +})
 diff --git a/apps/desktop/tests/dev.spec.ts b/apps/desktop/tests/dev.spec.ts
-index 40b29fab5b061699e9f96dc16f5cac86f6c46cdb..75585c002576862e0c878b68f69be602f95df7d7 100644
+index 40b29fab5b..75585c0025 100644
 --- a/apps/desktop/tests/dev.spec.ts
 +++ b/apps/desktop/tests/dev.spec.ts
 @@ -23,6 +23,7 @@ vi.mock('node:child_process', async (importOriginal) => {
@@ -410,9 +486,9 @@ index 40b29fab5b061699e9f96dc16f5cac86f6c46cdb..75585c002576862e0c878b68f69be602
  }))
  vi.mock('node:module', () => ({ createRequire: () => () => 'fixture-electron' }))
 @@ -35,14 +36,14 @@ const helperBuild = [expect.stringMatching(/packages[\\/]computer-use[\\/]app-ca
- 
+
  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks(); state.nativeStatus = 0; state.helperStatus = 0 })
- 
+
 -async function develop(platform: 'darwin' | 'win32', skipBuild = false) {
 +async function develop(platform: 'darwin' | 'win32', skipBuild = false, env?: NodeJS.ProcessEnv) {
    const host = process
@@ -429,7 +505,7 @@ index 40b29fab5b061699e9f96dc16f5cac86f6c46cdb..75585c002576862e0c878b68f69be602
 @@ -85,6 +86,13 @@ it.each(['darwin', 'win32'] as const)('keeps --skip-build from compiling native
    expect(calls[0]![0]).toBe(platform === 'darwin' ? 'fixture-macos-launcher' : 'fixture-electron')
  })
- 
+
 +it('launches an explicit Intel macOS Electron executable', async () => {
 +  const { calls } = await develop('darwin', true, { DSH_DESKTOP_ELECTRON_PATH: '/fixture-electron' })
 +  expect(calls).toHaveLength(1)
@@ -440,11 +516,30 @@ index 40b29fab5b061699e9f96dc16f5cac86f6c46cdb..75585c002576862e0c878b68f69be602
  it.each(['darwin', 'win32'] as const)('reports a native build failure and still launches development on %s', async (platform) => {
    state.nativeStatus = 1
    const { calls, warnings } = await develop(platform)
+diff --git a/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs b/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs
+index a8d9df1e18..5d6de2e841 100644
+--- a/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs
++++ b/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs
+@@ -140,8 +140,12 @@ function checkHtml() {
+ }
+
+ try {
+-  const builtin = requireRuntime('node-addon-require-builtin')
+-  assert.equal(typeof builtin.requireBuiltin('internal/modules/esm/loader').getOrInitializeCascadedLoader, 'function')
++  const addon = requireRuntime('node-addon-require-builtin')
++  assert.equal(typeof addon.requireBuiltin, 'function')
++  const loader = process.execArgv.includes('--expose-internals')
++    ? requireRuntime('internal/modules/esm/loader')
++    : addon.requireBuiltin('internal/modules/esm/loader')
++  assert.equal(typeof loader.getOrInitializeCascadedLoader, 'function')
+   console.error('runtime payload: pnpm')
+   await checkPnpm(resourcesRuntime)
+   console.error('runtime payload: koffi')
 diff --git a/apps/desktop/tests/runtime-preparation.spec.ts b/apps/desktop/tests/runtime-preparation.spec.ts
-index ec17625699c5e82a169d86a8853c0b75bf4736e8..48f1d4337c2f30cf59b45cab476ffe551618a31d 100644
+index ec17625699..ed3a05481c 100644
 --- a/apps/desktop/tests/runtime-preparation.spec.ts
 +++ b/apps/desktop/tests/runtime-preparation.spec.ts
-@@ -92,7 +92,9 @@ it.each(['mac-arm64', 'mac-x64', 'win-x64', 'linux-x64'] as const)('prepares %s
+@@ -92,11 +92,28 @@ it.each(['mac-arm64', 'mac-x64', 'win-x64', 'linux-x64'] as const)('prepares %s
    expect(JSON.parse(readFileSync(join(runtime, 'versions.json'), 'utf8'))).toEqual({
      schemaVersion: 1, node: '24.18.1', pnpm: '11.7.0',
    })
@@ -455,8 +550,27 @@ index ec17625699c5e82a169d86a8853c0b75bf4736e8..48f1d4337c2f30cf59b45cab476ffe55
    if (!target.startsWith('mac-')) expect(state.commandLink).not.toHaveBeenCalled()
    else expect(state.commandLink).toHaveBeenCalledWith(join(runtime, 'cli'), target === 'mac-arm64' ? 'arm64' : 'x64', '12.0')
  })
+
++it('disables Electron ASAR interception while extracting its distribution and restores the previous setting', async () => {
++  const previous = Object.getOwnPropertyDescriptor(process, 'noAsar')
++  Reflect.set(process, 'noAsar', false)
++  let observed: unknown
++  state.extractElectron.mockImplementation(async () => { observed = Reflect.get(process, 'noAsar') })
++  try {
++    await import('../scripts/prepare-runtime.ts')
++    expect(observed).toBe(true)
++    expect(Reflect.get(process, 'noAsar')).toBe(false)
++  } finally {
++    if (previous === undefined) Reflect.deleteProperty(process, 'noAsar')
++    else Object.defineProperty(process, 'noAsar', previous)
++  }
++})
++
+ it.each([
+   ['electron', 'Electron extraction failed'],
+   ['primary', 'primary preparation failed'],
 diff --git a/docs/development.i18n.yaml b/docs/development.i18n.yaml
-index 1eea9d90ef5d1e169f7a184629008100a1ec233d..4d1e3f27d250774e5742734d7851b863bfb2c62e 100644
+index 1eea9d90ef..4d1e3f27d2 100644
 --- a/docs/development.i18n.yaml
 +++ b/docs/development.i18n.yaml
 @@ -14,6 +14,9 @@
@@ -470,38 +584,38 @@ index 1eea9d90ef5d1e169f7a184629008100a1ec233d..4d1e3f27d250774e5742734d7851b863
    en: 120b82e6ab435860
    zh: 0940cf3777e3c75d
 diff --git a/docs/development.md b/docs/development.md
-index a0e07aec038fbcdcba52e8c3b0932bec6bad8f52..c40c56fc7db620a477ec2792814aaa868de24c5f 100644
+index a0e07aec03..c40c56fc7d 100644
 --- a/docs/development.md
 +++ b/docs/development.md
 @@ -22,6 +22,10 @@ Keep the checkout, installed dependencies, and toolchain in the same operating s
- 
+
  Install dependencies separately in each environment because native binaries and links can differ between operating systems. Test results apply to the environment where the tests ran; Windows-specific behavior still needs native Windows validation.
- 
+
 +### macOS 12 on Intel
 +
 +Intel Macs running macOS 12.7.2 need a bootstrapped Electron 43.9.2 runtime instead of the official Node.js 24 binary. Follow the [macOS 12 Intel guide](macos-12-intel.md) for the install, build, run, packaging, and native-helper limits.
 +
  ### First-time setup
- 
+
  pnpm uses its strict symlinked linker so undeclared dependencies fail instead of relying on hoisting. Keep dependency build scripts explicitly allowlisted in `pnpm-workspace.yaml`.
 diff --git a/docs/development.zh.md b/docs/development.zh.md
-index 9c91af799820ae1b546fd119b7df11f0be4e9acb..5f9a793ca22ea3d9825ac674faec4bd8fb922f18 100644
+index 9c91af7998..5f9a793ca2 100644
 --- a/docs/development.zh.md
 +++ b/docs/development.zh.md
 @@ -24,6 +24,10 @@
- 
+
  在每种环境中分别安装依赖，因为不同操作系统使用的原生二进制和链接可能不同。测试结果适用于执行测试的环境；Windows 特有行为仍需在原生 Windows 上验证。
- 
+
 +### Intel Mac 上的 macOS 12
 +
 +运行 macOS 12.7.2 的 Intel Mac 需要使用引导脚本提供的 Electron 43.9.2 运行时，而不是官方 Node.js 24 二进制。安装、构建、运行、打包和原生辅助程序限制请遵循 [macOS 12 Intel 指南](macos-12-intel.zh.md)。
 +
  ### 首次搭建
- 
+
  pnpm 使用严格的符号链接布局，让未声明的依赖直接失败，而不是依赖提升。依赖的构建脚本必须明确列入 `pnpm-workspace.yaml` 的允许列表。
 diff --git a/docs/macos-12-intel.i18n.yaml b/docs/macos-12-intel.i18n.yaml
 new file mode 100644
-index 0000000000000000000000000000000000000000..63d1893be97638c3baec20372a9eeb884160d925
+index 0000000000..c2bb2658d5
 --- /dev/null
 +++ b/docs/macos-12-intel.i18n.yaml
 @@ -0,0 +1,28 @@
@@ -513,8 +627,8 @@ index 0000000000000000000000000000000000000000..63d1893be97638c3baec20372a9eeb88
 +  en: 71563e3ef331b484
 +  zh: 0ecdcbf7297e8cab
 +/macos-12-on-intel/compatibility:
-+  en: f9c4f2f407530d7c
-+  zh: 7042d39ba39b5c3b
++  en: fa73a34d07e367a4
++  zh: 92bf930be68215fa
 +/macos-12-on-intel/prerequisites:
 +  en: 57e8763f378757d9
 +  zh: e15d89a7039e002c
@@ -522,23 +636,23 @@ index 0000000000000000000000000000000000000000..63d1893be97638c3baec20372a9eeb88
 +  en: 0385651a53ccc9c5
 +  zh: 1a1cf5f5eb3af827
 +/macos-12-on-intel/run:
-+  en: c1c54c18d7eb472b
-+  zh: 86b0be0bbf1008d3
++  en: b90b327820c47ed5
++  zh: 99d2768e9e259c75
 +/macos-12-on-intel/implementation:
-+  en: 4d475ab635231ab5
-+  zh: 3dffe5fb9a78095d
++  en: 0269a6789c06cdd1
++  zh: ac8d7270c49f190c
 +/macos-12-on-intel/verification-on-macos-12:
-+  en: 41a89b266d22e96c
-+  zh: c0d4131de5bd82c8
++  en: 3ea6e7e905b31cf1
++  zh: e4f59d0684ed1d71
 +/macos-12-on-intel/remaining-limits:
-+  en: c33317062f4d9ba0
-+  zh: 75352b41bbd1b34f
++  en: 86f6cfb548afa4a8
++  zh: 4411ad5bfedf22b9
 diff --git a/docs/macos-12-intel.md b/docs/macos-12-intel.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..3450ff34d5f69f43a31043dd50dc5bae10926ef9
+index 0000000000..3ed7eae586
 --- /dev/null
 +++ b/docs/macos-12-intel.md
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,115 @@
 +# macOS 12 on Intel
 +
 +English | [中文](macos-12-intel.zh.md)
@@ -549,8 +663,8 @@ index 0000000000000000000000000000000000000000..3450ff34d5f69f43a31043dd50dc5bae
 +
 +- The repository runs its scripts with Electron 43.9.2 in Node.js mode. Electron 43.9.2 embeds Node.js 24.23.0, a newer runtime than the repository's Node.js 24.22.3 floor, and ships a macOS 12-compatible x64 distribution.
 +- The official Node.js 24.22.3 x64 binary requires macOS 13.5, so it is not used by the macOS 12 Intel bootstrap.
-+- The prebuilt `node-addon-require-builtin` 0.1.10 rejects Electron 43.9.2's Node.js 24.23.0 and V8 15.0.245.31-electron.0 fingerprint even though its error lists Electron 43.0.0. The bootstrap and primary-runtime Node.js wrappers therefore pass `--expose-internals`, matching the packaged Desktop Node.js wrapper and Host process. The vendor Loader, profile resolver, and HMR package-manifest hooks use Node.js internals directly under that flag instead of the incompatible addon.
-+- Computer Use's native macOS helper requires macOS 14 or later. Its window-border and pointer animator has the same minimum. Installation, the Web application, the CLI, and their supported features remain available; Computer Use native control and animations are unavailable. The build warns when it skips the animator, and helper preparation reports the version requirement instead of silently succeeding.
++- The prebuilt `node-addon-require-builtin` 0.1.10 rejects Electron 43.9.2's Node.js 24.23.0 and V8 15.0.245.31-electron.0 fingerprint even though its error lists Electron 43.0.0. The bootstrap and primary-runtime Node.js wrappers therefore pass `--expose-internals`, matching the packaged Desktop Node.js wrapper and Host process, and set `process.defaultApp = true` so CLI parsers such as yargs keep Node's script-argument layout. The vendor Loader, profile resolver, HMR package-manifest hooks, and test harness use Node.js internals directly under that flag instead of the incompatible addon.
++- Computer Use's native macOS helper requires macOS 14 or later. Its window-border and pointer animator has the same minimum. Installation, the Web application, the CLI, and their supported features remain available; Computer Use native control and animations are unavailable. The build warns when it skips the animator, and helper preparation raises `NativeError` with code `NATIVE_PLATFORM_UNSUPPORTED` instead of silently succeeding.
 +- Computer Use's optional `@trycua/cua-driver-darwin-x64` 0.28.0 library has a macOS 13 minimum in its x86_64 Mach-O load command. It cannot load on macOS 12 independently of this repository's helper, and no supported driver version tested restores macOS 12 compatibility.
 +- Local packaging supports an unsigned macOS x64 disk image for testing. Official signed and notarized releases still require the upstream release credentials and pipeline; this adapter does not make an unsigned build distributable as an official release.
 +
@@ -612,13 +726,17 @@ index 0000000000000000000000000000000000000000..3450ff34d5f69f43a31043dd50dc5bae
 +pnpm --dir apps/desktop run package:mac:x64:unsigned
 +```
 +
++The generated application is `x86_64`, declares `LSMinimumSystemVersion` 12.0, and carries an ad-hoc signature with hardened runtime for local verification. The packaging command runs the packaged runtime, Host startup, and Office conversion smoke checks before it prints the final `DMG:` line.
++
 +## Implementation
 +
-+- `scripts/macos12/bootstrap-intel.sh` verifies the x86_64 Darwin host, downloads and checksum-verifies Electron 43.9.2, pnpm 11.28.5, and the matching Node.js 24.23.0 headers, and writes Node.js and pnpm wrappers under the cache's `bin/` directory. Its Node.js wrapper passes `--expose-internals`.
++- `scripts/macos12/bootstrap-intel.sh` verifies the x86_64 Darwin host, downloads and checksum-verifies Electron 43.9.2, pnpm 11.28.5, and the matching Node.js 24.23.0 headers, and writes Node.js and pnpm wrappers under the cache's `bin/` directory. Its Node.js wrapper passes `--expose-internals` and sets `process.defaultApp = true` through an inline `--import` preload so Node-mode CLI tools such as electron-builder keep Node's script-argument layout.
 +- `apps/desktop/scripts/desktop-electron.mjs` and the Electron preparation path select Electron 43.9.2 for the `darwin`/`x64` target and the development override. Electron dist preparation, runtime preparation, and electron-builder use that distribution only for Intel macOS.
-+- `scripts/primary-runtime/prepare.ts` replaces the packaged official Node.js launcher with `scripts/primary-runtime/macos12-electron-node.sh` on `mac-x64`. The launcher runs the enclosing app's Electron executable in `ELECTRON_RUN_AS_NODE=1` mode with `--expose-internals` and records the embedded Node.js version in the runtime manifest.
++- `scripts/primary-runtime/prepare.ts` replaces the packaged official Node.js launcher with `scripts/primary-runtime/macos12-electron-node.sh` on `mac-x64`. The launcher runs the enclosing app's Electron executable in `ELECTRON_RUN_AS_NODE=1` mode with `--expose-internals` and the same `process.defaultApp` preload, and records the embedded Node.js version in the runtime manifest; `apps/desktop/scripts/node-bin/node` applies the same arguments to package scripts inside the installed application.
 +- `native/system/scripts/build.ts` accepts headers from the bootstrapped Electron runtime through `DSH_NODE_INCLUDE` so the Node-API addon compiles against the actual running Node.js version. The Node-API v8 binding remains the same.
-+- `packages/computer-use/cua-macos/src/native-build.ts`, `packages/computer-use/cua-animations/native/build.mjs`, and `apps/desktop/scripts/build-cua-animator.ts` detect a Darwin kernel older than 23 (macOS 14) and report the unavailable native helper or animator without affecting the rest of the build.
++- `packages/computer-use/cua-macos/src/native-build.ts`, `packages/computer-use/cua-animations/native/build.mjs`, and `apps/desktop/scripts/build-cua-animator.ts` detect a Darwin kernel older than 23 (macOS 14) and report the unavailable native helper or animator without affecting the rest of the build. Native helper preparation and activation throw `NativeError` with code `NATIVE_PLATFORM_UNSUPPORTED`.
++- `apps/desktop/scripts/prepare-runtime.ts` temporarily sets `process.noAsar` while extracting Electron so `default_app.asar` is written as a regular file. `apps/desktop/scripts/package-target.ts` sets `ELECTRON_NO_ASAR=1` only for electron-builder so it can hash its `.asar` output, while `apps/desktop/scripts/verify-runtime-archive.ts` toggles the same setting only around archive verification; packaged smoke processes keep ASAR support enabled.
++- Packaging smoke paths pass the prepared Electron executable to the macOS 12 primary smoke and use exposed Node.js internals when the prebuilt addon rejects Electron. Scripts that resolve plugin resources through `ModuleLoader` run with `node --import tsx/esm`, which preserves `--expose-internals`; `vitest.shared.ts` also forwards the flag to forked test workers.
 +- `packages/boot/app-boot/src/profile-resolution/resolver.ts` loads its five Node.js internal modules with `require` when the wrapper supplies `--expose-internals`, and otherwise keeps the addon path used by stock Node.js. This lets the Cordis profile resolver start with Electron 43.9.2's unsupported addon fingerprint.
 +- `packages/boot/hmr/src/package-manifest.ts` still uses `internal/bootstrap/realm` when available, and falls back to the exposed `internal/test/binding` helper to obtain `internalBinding('modules')` when Electron hides the realm module. Node.js prints its internal-testing warning when HMR first invalidates a package manifest on this path.
 +
@@ -632,23 +750,30 @@ index 0000000000000000000000000000000000000000..3450ff34d5f69f43a31043dd50dc5bae
 +pnpm run typecheck
 +```
 +
-+The focused tests cover Electron version selection, runtime preparation, launcher placement, the macOS version guard, and the animator decision. A build log or runtime report that cannot open Computer Use on macOS 12 is expected; failures in the Web application, CLI, or unrelated Desktop features are not.
++The focused tests cover Electron version selection, runtime preparation, launcher placement, the macOS version guard, the animator decision, profile resolution, and HMR package-manifest invalidation. A build log or runtime report that cannot open Computer Use on macOS 12 is expected; failures in the Web application, CLI, or unrelated Desktop features are not.
 +
-+The patch was exercised on an Intel Mac running macOS 12.7.6 with the Command Line Tools developer directory selected. On that host, `pnpm install --frozen-lockfile` completed, `pnpm run build` finished with `run-gates: 10 passed, 0 failed, 0 skipped`, the patched `pnpm dsh web --help` exited successfully, and the tokenized Web request returned HTTP 200 with `<title>DSH Local Build</title>`. The HMR manifest-invalidation entry point also completed under Electron's Node.js mode. A first Desktop-focused run passed 54 tests and failed five `apps/desktop/tests/dev.spec.ts` cases because the exported development override replaced the test fixture. The fixture now clears `DSH_DESKTOP_ELECTRON_PATH`, and an explicit override case was added; the updated file passes all nine tests locally on Windows, but the remote Intel Mac became unreachable before it could be rerun there. macOS 12.7.2 itself was not available for this run; see the remaining limits.
++The adapter was exercised on an Intel x86_64 Mac (Intel Core i7, 16 GiB) running macOS 12.7.6 with Command Line Tools 12 selected through `DEVELOPER_DIR`. In a clean checkout, `pnpm install --frozen-lockfile` completed and `pnpm run build` finished with `run-gates: 10 passed, 0 failed, 0 skipped`. `pnpm run typecheck` passed all five gates. Focused Desktop and runtime-preparation tests passed 63/63; profile-resolution, linked-resolution-matrix, HMR, and Computer Use version-guard suites passed 130/130 and 5033/5033. `pnpm run hygiene` passed all 34 gates.
++
++`pnpm run lint` passed when run with native Node.js 22.24.0. Oxlint 1.81.0's JS-plugin backend crashes under Electron 43.9.2's Node.js mode on macOS 12, so the default Electron runtime cannot run that command; see the remaining limits. The full lint run reported the Node engine warning for Node 22 but no lint diagnostics.
++
++Desktop development launched in the GUI session, loaded the default workspace, rendered the settings and plugin pages, and verified IPC update state (`phase: idle`, channel `stable`) plus device information (`darwin 12.7.6`, `x64`). Web startup rejected an unauthenticated request with HTTP 401 (`Connect to this Host`), accepted the tokenized URL with HTTP 303 and a session cookie, then returned HTTP 200 with `<title>DSH Local Build</title>`, while logging the expected `cua-macos` macOS 14 requirement.
++
++`pnpm run package:desktop:mac:x64:unsigned` completed and printed the final `DMG:` path. The 262 MB disk image contains a 966 MB `DeepSeek Harness.app` with an `x86_64` executable, `LSMinimumSystemVersion` 12.0, and a valid ad-hoc hardened-runtime signature (`codesign --verify --deep --strict`). Mounting the DMG and launching the app directly loaded the main window and returned healthy IPC update state. The packaging command also passed its packaged runtime payload (koffi, sharp, HTML conversion, PTY, pnpm, grep, glob), Host startup, offline plugin installation, and Office conversion smoke checks. macOS 12.7.2 itself was not available; see the remaining limits.
 +
 +## Remaining limits
 +
-+- Native Computer Use control, window-border drawing, and pointer animations are unavailable on macOS 12 because their native components require macOS 14 or later, and the optional CUA driver library requires macOS 13 or later. There is no source-compatible replacement in this repository. Rebuilding the upstream driver and helper with a macOS 12 deployment target is required for that feature; using a supported macOS release provides the existing implementation.
++- Native Computer Use control, window-border drawing, and pointer animations are unavailable on macOS 12 because their native components require macOS 14 or later, and the optional CUA driver library requires macOS 13 or later. Native helper preparation and activation raise `NativeError` with code `NATIVE_PLATFORM_UNSUPPORTED`. There is no source-compatible replacement in this repository. Rebuilding the upstream driver and helper with a macOS 12 deployment target is required for that feature; using a supported macOS release provides the existing implementation.
 +- The unsigned local disk image has no Developer ID signature, notarization, or update-feed publication. Use an Apple Silicon Mac, a newer Intel macOS release, or the official release pipeline for production-signed macOS distribution.
-+- The Electron Node wrapper passes `--expose-internals`, and `dsh` source entrypoints use `node --import tsx/esm`, which preserves the flag. The `tsx` CLI rewrites `process.execArgv` when it relaunches a script, so a `tsx script.ts` invocation that instantiates the Cordis Loader falls back to the prebuilt addon and is rejected by its Electron fingerprint check. Run such a script with `node --import tsx/esm script.ts`, or use a supported Node runtime.
++- Oxlint 1.81.0's native backend crashes with a SIGTRAP when JS plugins are enabled under Electron 43.9.2's Node.js mode on macOS 12. Built-in and type-aware rules run, but the repository `.oxlintrc.json` includes JS plugins, so `pnpm run lint` needs a supported native Node.js runtime; it was verified with Node.js 22.24.0 on this host and should also run with Node.js 24 on a supported macOS release.
++- The `tsx` CLI relaunches scripts without forwarding `process.execArgv`, so a `tsx script.ts` invocation that instantiates the Cordis Loader falls back to the prebuilt addon and is rejected by its Electron fingerprint check. Repository scripts that resolve plugin resources use `node --import tsx/esm`, which preserves `--expose-internals`; run other such scripts the same way or with a supported Node runtime.
 +- HMR's package-manifest fallback depends on Node.js's exposed `internal/test/binding` helper and emits an internal-testing warning on first use. It was exercised through the manifest-invalidation entry point, not through an interactive file-change reload in the Desktop window.
-+- The executed validation used macOS 12.7.6, not the requested 12.7.2. The successful full Intel build preceded the final HMR fallback change; that change passed local typecheck and lint and its manifest-invalidation entry point ran under Electron on the Intel host, but the host became unreachable before the final full build and focused tests could be rerun. Desktop window launch and unsigned DMG packaging were not run on the Intel Mac. Run the build and focused-test steps and then the Desktop and DMG steps on an Intel macOS 12.7.2 machine before treating those paths as verified there.
++- All executed validation used macOS 12.7.6, not the requested 12.7.2. Run the build, focused tests, Desktop launch, Web authentication, and unsigned DMG steps on an Intel macOS 12.7.2 host before treating that point release as verified.
 diff --git a/docs/macos-12-intel.zh.md b/docs/macos-12-intel.zh.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2119028858d9646b61e5c36fd60069be4195c7ff
+index 0000000000..bb424b9ed8
 --- /dev/null
 +++ b/docs/macos-12-intel.zh.md
-@@ -0,0 +1,104 @@
+@@ -0,0 +1,115 @@
 +# Intel Mac 上的 macOS 12
 +
 +[English](macos-12-intel.md) | 中文
@@ -659,8 +784,8 @@ index 0000000000000000000000000000000000000000..2119028858d9646b61e5c36fd60069be
 +
 +- 仓库脚本通过 Electron 43.9.2 的 Node.js 模式运行。Electron 43.9.2 内嵌 Node.js 24.23.0，高于仓库要求的 Node.js 24.22.3 下限，并提供兼容 macOS 12 的 x64 发行版。
 +- 官方 Node.js 24.22.3 的 x64 二进制要求 macOS 13.5，因此 macOS 12 Intel 引导脚本不使用它。
-+- 预编译的 `node-addon-require-builtin` 0.1.10 拒绝 Electron 43.9.2 的 Node.js 24.23.0 与 V8 15.0.245.31-electron.0 指纹，即使其错误信息列出了 Electron 43.0.0。因此引导脚本和 primary-runtime 的 Node.js 包装命令会传入 `--expose-internals`，与随包 Desktop 的 Node.js 包装命令和 Host 进程一致。仓库 Loader、profile 解析器和 HMR 包清单 Hook 在该参数下直接使用 Node.js 内部模块，不经过不兼容的原生插件。
-+- Computer Use 的原生 macOS 辅助程序要求 macOS 14 或更高版本，其窗口边框与指针动画程序也有相同下限。安装、Web 应用、CLI 及其支持的功能仍可使用；Computer Use 原生控制和动画不可用。跳过动画构建时构建会发出警告，辅助程序准备流程会报告版本要求，不会静默成功。
++- 预编译的 `node-addon-require-builtin` 0.1.10 拒绝 Electron 43.9.2 的 Node.js 24.23.0 与 V8 15.0.245.31-electron.0 指纹，即使其错误信息列出了 Electron 43.0.0。因此引导脚本和 primary-runtime 的 Node.js 包装命令会传入 `--expose-internals`（与随包 Desktop 的 Node.js 包装命令和 Host 进程一致），并设置 `process.defaultApp = true`，使 yargs 等 CLI 参数解析器沿用 Node 的脚本参数布局。仓库 Loader、profile 解析器、HMR 包清单 Hook 和测试框架在该参数下直接使用 Node.js 内部模块，不经过不兼容的原生插件。
++- Computer Use 的原生 macOS 辅助程序要求 macOS 14 或更高版本，其窗口边框与指针动画程序也有相同下限。安装、Web 应用、CLI 及其支持的功能仍可使用；Computer Use 原生控制和动画不可用。跳过动画构建时构建会发出警告，辅助程序准备流程会抛出代码为 `NATIVE_PLATFORM_UNSUPPORTED` 的 `NativeError`，不会静默成功。
 +- Computer Use 的可选 `@trycua/cua-driver-darwin-x64` 0.28.0 库在其 x86_64 Mach-O 加载命令中声明最低 macOS 13。无论本仓库的辅助程序如何处理，它都无法在 macOS 12 加载；已测试的驱动版本中没有可恢复 macOS 12 兼容性的版本。
 +- 本地打包支持生成用于测试的未签名 macOS x64 磁盘镜像。官方签名和公证发行版仍依赖上游的发布凭据与流水线；本适配不会把未签名构建变成可对外分发的正式版本。
 +
@@ -722,13 +847,17 @@ index 0000000000000000000000000000000000000000..2119028858d9646b61e5c36fd60069be
 +pnpm --dir apps/desktop run package:mac:x64:unsigned
 +```
 +
++生成的应用为 `x86_64`，声明 `LSMinimumSystemVersion` 12.0，并带有启用 hardened runtime 的 ad-hoc 签名，供本地验证使用。打包命令在输出最终 `DMG:` 行之前，会执行随包运行时、Host 启动和 Office 转换的 smoke 检查。
++
 +## 实现
 +
-+- `scripts/macos12/bootstrap-intel.sh` 验证 x86_64 Darwin 主机，下载并校验 Electron 43.9.2、pnpm 11.28.5 和匹配的 Node.js 24.23.0 头文件，然后在缓存的 `bin/` 目录写入 Node.js 和 pnpm 包装命令；其 Node.js 包装命令会传入 `--expose-internals`。
++- `scripts/macos12/bootstrap-intel.sh` 验证 x86_64 Darwin 主机，下载并校验 Electron 43.9.2、pnpm 11.28.5 和匹配的 Node.js 24.23.0 头文件，然后在缓存的 `bin/` 目录写入 Node.js 和 pnpm 包装命令；其 Node.js 包装命令会传入 `--expose-internals`，并通过内联 `--import` 预加载设置 `process.defaultApp = true`，使 electron-builder 等 Node 模式 CLI 工具沿用 Node 的脚本参数布局。
 +- `apps/desktop/scripts/desktop-electron.mjs` 和 Electron 准备流程为 `darwin`/`x64` 目标与开发覆盖选择 Electron 43.9.2。Electron 发行包准备、运行时准备和 electron-builder 只为 Intel macOS 使用该发行包。
-+- `scripts/primary-runtime/prepare.ts` 在 `mac-x64` 上使用 `scripts/primary-runtime/macos12-electron-node.sh` 替换随包提供的官方 Node.js 启动器。该启动器以 `ELECTRON_RUN_AS_NODE=1` 模式运行所在应用包内的 Electron 可执行文件并传入 `--expose-internals`，然后将内嵌 Node.js 版本写入运行时清单。
++- `scripts/primary-runtime/prepare.ts` 在 `mac-x64` 上使用 `scripts/primary-runtime/macos12-electron-node.sh` 替换随包提供的官方 Node.js 启动器。该启动器以 `ELECTRON_RUN_AS_NODE=1` 模式运行所在应用包内的 Electron 可执行文件，传入 `--expose-internals` 和相同的 `process.defaultApp` 预加载，然后将内嵌 Node.js 版本写入运行时清单；`apps/desktop/scripts/node-bin/node` 对安装后应用内的包脚本使用相同参数。
 +- `native/system/scripts/build.ts` 通过 `DSH_NODE_INCLUDE` 接收引导脚本运行时的头文件，使 Node-API 插件针对实际运行的 Node.js 版本编译。Node-API v8 绑定保持不变。
-+- `packages/computer-use/cua-macos/src/native-build.ts`、`packages/computer-use/cua-animations/native/build.mjs` 和 `apps/desktop/scripts/build-cua-animator.ts` 检测低于 23（macOS 14）的 Darwin 内核版本，并报告原生辅助程序或动画程序不可用，不影响构建的其他部分。
++- `packages/computer-use/cua-macos/src/native-build.ts`、`packages/computer-use/cua-animations/native/build.mjs` 和 `apps/desktop/scripts/build-cua-animator.ts` 检测低于 23（macOS 14）的 Darwin 内核版本，并报告原生辅助程序或动画程序不可用，不影响构建的其他部分。原生辅助程序的准备与激活会抛出代码为 `NATIVE_PLATFORM_UNSUPPORTED` 的 `NativeError`。
++- `apps/desktop/scripts/prepare-runtime.ts` 在解压 Electron 时临时设置 `process.noAsar`，使 `default_app.asar` 作为普通文件写入。`apps/desktop/scripts/package-target.ts` 仅为 electron-builder 设置 `ELECTRON_NO_ASAR=1`，以便它计算 `.asar` 产物的哈希；`apps/desktop/scripts/verify-runtime-archive.ts` 仅在归档校验期间切换该设置；随包 smoke 进程保持启用 ASAR 支持。
++- 打包 smoke 路径会向 macOS 12 的主运行时 smoke 传入已准备的 Electron 可执行文件，并在预编译插件拒绝 Electron 时改用已暴露的 Node.js 内部模块。通过 `ModuleLoader` 解析插件资源的脚本使用 `node --import tsx/esm` 运行，以保留 `--expose-internals`；`vitest.shared.ts` 也会向 fork 测试工作进程传递该参数。
 +- `packages/boot/app-boot/src/profile-resolution/resolver.ts` 在包装命令提供 `--expose-internals` 时用 `require` 加载其五个 Node.js 内部模块，否则保留普通 Node.js 使用的插件路径。这使 Cordis profile 解析器能在 Electron 43.9.2 原生插件不支持其指纹时启动。
 +- `packages/boot/hmr/src/package-manifest.ts` 在 `internal/bootstrap/realm` 可用时继续使用它；Electron 隐藏该模块时，回退到已暴露的 `internal/test/binding` 辅助模块来取得 `internalBinding('modules')`。在该路径上首次使包清单失效时，Node.js 会打印其内部测试警告。
 +
@@ -742,19 +871,26 @@ index 0000000000000000000000000000000000000000..2119028858d9646b61e5c36fd60069be
 +pnpm run typecheck
 +```
 +
-+这些聚焦测试覆盖 Electron 版本选择、运行时准备、启动器放置、macOS 版本保护和动画构建决策。macOS 12 上，构建日志或运行时报告无法打开 Computer Use 属于预期结果；Web 应用、CLI 或无关 Desktop 功能失败则不属于预期结果。
++这些聚焦测试覆盖 Electron 版本选择、运行时准备、启动器放置、macOS 版本保护、动画构建决策、profile 解析和 HMR 包清单失效。macOS 12 上，构建日志或运行时报告无法打开 Computer Use 属于预期结果；Web 应用、CLI 或无关 Desktop 功能失败则不属于预期结果。
 +
-+本补丁已在运行 macOS 12.7.6、选定 Command Line Tools developer directory 的 Intel Mac 上实际执行：`pnpm install --frozen-lockfile` 完成，`pnpm run build` 输出 `run-gates: 10 passed, 0 failed, 0 skipped`，适配后的 `pnpm dsh web --help` 成功退出，带令牌的 Web 请求返回 HTTP 200 和 `<title>DSH Local Build</title>`。HMR 的包清单失效入口也在 Electron 的 Node.js 模式下执行成功。第一次 Desktop 聚焦测试通过了 54 个测试，但有 5 个 `apps/desktop/tests/dev.spec.ts` 用例失败，原因是导出的开发覆盖路径替换了测试夹具；夹具现已清除 `DSH_DESKTOP_ELECTRON_PATH` 并新增了显式覆盖用例，更新后的文件在 Windows 本地通过全部 9 个测试，但远程 Intel Mac 在重跑前已不可达。本次没有可用的 macOS 12.7.2 主机；参见仍存在的限制。
++本适配已在运行 macOS 12.7.6 的 Intel x86_64 Mac（Intel Core i7、16 GiB）上，通过 `DEVELOPER_DIR` 选定 Command Line Tools 12 进行实际验证。在干净检出中，`pnpm install --frozen-lockfile` 完成，`pnpm run build` 输出 `run-gates: 10 passed, 0 failed, 0 skipped`。`pnpm run typecheck` 通过全部 5 个 gate。聚焦 Desktop 与运行时准备测试通过 63/63；profile-resolution、linked-resolution-matrix、HMR 与 Computer Use 版本保护套件分别通过 130/130 和 5033/5033。`pnpm run hygiene` 通过全部 34 个门禁。
++
++`pnpm run lint` 在原生 Node.js 22.24.0 下运行时通过。Oxlint 1.81.0 的 JS 插件后端在 macOS 12 的 Electron 43.9.2 Node 模式下会崩溃，因此默认 Electron 运行时无法执行该命令；参见仍存在的限制。完整 lint 运行仅报告了 Node 22 的引擎版本警告，没有 lint 诊断。
++
++Desktop 开发模式在图形会话中启动，加载默认工作区，渲染设置页和插件页，并验证了 IPC 更新状态（`phase: idle`、渠道 `stable`）与设备信息（`darwin 12.7.6`、`x64`）。Web 启动后，未认证请求返回 HTTP 401（`Connect to this Host`），带令牌 URL 返回 HTTP 303 并设置会话 Cookie，随后返回 HTTP 200 与 `<title>DSH Local Build</title>`，同时记录预期的 `cua-macos` macOS 14 要求。
++
++`pnpm run package:desktop:mac:x64:unsigned` 成功完成并输出最终 `DMG:` 路径。该 262 MB 磁盘镜像包含一个 966 MB 的 `DeepSeek Harness.app`，其可执行为 `x86_64`，`LSMinimumSystemVersion` 为 12.0，并带有有效的 ad-hoc hardened-runtime 签名（`codesign --verify --deep --strict`）。挂载 DMG 并直接启动应用后，主窗口正常加载，IPC 更新状态正常。打包命令还通过了随包运行时负载（koffi、sharp、HTML 转换、PTY、pnpm、grep、glob）、Host 启动、离线插件安装及 Office 转换 smoke 检查。本次没有可用的 macOS 12.7.2 主机；参见仍存在的限制。
 +
 +## 仍存在的限制
 +
-+- 由于原生组件要求 macOS 14 或更高版本，且可选的 CUA 驱动库要求 macOS 13 或更高版本，macOS 12 上无法使用 Computer Use 原生控制、窗口边框绘制和指针动画。本仓库没有源码级替代实现。若要启用该功能，需要以 macOS 12 为目标重新构建上游驱动与辅助程序；使用受支持的 macOS 版本可直接获得现有实现。
++- 由于原生组件要求 macOS 14 或更高版本，且可选的 CUA 驱动库要求 macOS 13 或更高版本，macOS 12 上无法使用 Computer Use 原生控制、窗口边框绘制和指针动画。原生辅助程序的准备与激活会抛出代码为 `NATIVE_PLATFORM_UNSUPPORTED` 的 `NativeError`。本仓库没有源码级替代实现。若要启用该功能，需要以 macOS 12 为目标重新构建上游驱动与辅助程序；使用受支持的 macOS 版本可直接获得现有实现。
 +- 未签名的本地磁盘镜像没有 Developer ID 签名、公证或更新源发布。正式签名的 macOS 分发应使用 Apple Silicon Mac、较新的 Intel macOS 版本，或官方发布流水线。
-+- Electron 的 Node.js 包装命令会传入 `--expose-internals`，`dsh` 源码入口使用 `node --import tsx/esm`，因此会保留该参数。`tsx` 命令行工具重新启动脚本时会改写 `process.execArgv`，所以通过 `tsx script.ts` 启动且会实例化 Cordis Loader 的脚本会回退到预编译插件，并被其 Electron 指纹检查拒绝。请改用 `node --import tsx/esm script.ts` 启动此类脚本，或使用受支持的 Node.js 运行时。
++- Oxlint 1.81.0 的原生后端在 macOS 12 的 Electron 43.9.2 Node 模式下启用 JS 插件时以 SIGTRAP 崩溃。内置规则与类型感知规则可运行，但仓库 `.oxlintrc.json` 包含 JS 插件，因此 `pnpm run lint` 需要受支持的原生 Node.js 运行时；本次在本机使用 Node.js 22.24.0 验证，在受支持的 macOS 版本上使用 Node.js 24 也应可运行。
++- `tsx` 命令行工具在重新启动脚本时不会转发 `process.execArgv`，因此通过 `tsx script.ts` 启动且会实例化 Cordis Loader 的脚本会回退到预编译插件，并被其 Electron 指纹检查拒绝。解析插件资源的仓库脚本使用 `node --import tsx/esm` 运行，可保留 `--expose-internals`；其他此类脚本也应这样运行，或使用受支持的 Node.js 运行时。
 +- HMR 的包清单回退依赖 Node.js 暴露的 `internal/test/binding` 辅助模块，并在首次使用时发出内部测试警告。本次仅通过包清单失效入口验证，尚未在 Desktop 窗口内执行交互式文件变更重载。
-+- 已执行的验证使用 macOS 12.7.6，而非要求的 12.7.2。成功的 Intel 完整构建早于最后一次 HMR 回退改动；该改动已通过本地类型检查与 lint，其包清单失效入口也在 Intel 主机的 Electron 下运行成功，但主机在重跑最终完整构建和聚焦测试前已不可达。尚未在 Intel Mac 上启动 Desktop 窗口或执行未签名 DMG 打包。在把这些路径视为已验证之前，请在 Intel macOS 12.7.2 机器上运行构建、聚焦测试及 Desktop 和 DMG 步骤。
++- 已执行的验证全部使用 macOS 12.7.6，而非要求的 12.7.2。在把该点版本视为已验证之前，请在 Intel macOS 12.7.2 主机上运行构建、聚焦测试、Desktop 启动、Web 鉴权和未签名 DMG 步骤。
 diff --git a/native/system/scripts/build.ts b/native/system/scripts/build.ts
-index ca995d9c035007e2af982683dd11cc7dc8c98eb0..9d06c903298b516151fabc89b2f23fbb4b723bf1 100644
+index ca995d9c03..9d06c90329 100644
 --- a/native/system/scripts/build.ts
 +++ b/native/system/scripts/build.ts
 @@ -1,7 +1,8 @@
@@ -776,7 +912,7 @@ index ca995d9c035007e2af982683dd11cc7dc8c98eb0..9d06c903298b516151fabc89b2f23fbb
 +  ? resolve(process.env.DSH_NODE_INCLUDE)
 +  : resolve(dirname(process.execPath), '../include/node')
  let built = 0
- 
+
  for (const name of readdirSync(join(root, 'packages')).sort()) {
 @@ -56,7 +59,7 @@ for (const name of readdirSync(join(root, 'packages')).sort()) {
        flags = ['-std=c11', '-Os', '-Wall', '-Wextra', '-Werror', '-static', '-s']
@@ -787,8 +923,35 @@ index ca995d9c035007e2af982683dd11cc7dc8c98eb0..9d06c903298b516151fabc89b2f23fbb
        }
        compiler = process.platform === 'linux' && binary.libc === 'musl' ? 'musl-gcc' : 'cc'
        flags = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-fPIC', '-fvisibility=hidden', '-DNAPI_VERSION=8', '-I', headers]
+diff --git a/package.json b/package.json
+index cad7cd5ba2..b7abca69eb 100644
+--- a/package.json
++++ b/package.json
+@@ -134,7 +134,7 @@
+     "verify-package-paths": "tsx scripts/verify-package-paths.ts",
+     "verify-dsh-package-licenses": "tsx scripts/verify-dsh-package-licenses.ts",
+     "verify-config-source-ownership": "tsx scripts/verify-config-source-ownership.ts",
+-    "verify-package-meta": "tsx scripts/verify-package-meta.ts",
++    "verify-package-meta": "node --import tsx/esm scripts/verify-package-meta.ts",
+     "verify-package-readme-model-experience": "tsx scripts/verify-package-readme-model-experience.ts",
+     "verify-package-readme-summaries": "tsx scripts/verify-package-readme-summaries.ts",
+     "verify-mermaid": "tsx scripts/verify-mermaid.ts",
+@@ -238,10 +238,10 @@
+     "mock:llm": "node --import tsx packages/test-support/llm-mock-server/src/bin.ts",
+     "start:web": "node --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts web",
+     "dev:web": "tsx scripts/dev-web.ts --poll",
+-    "dev:bundle-registry": "tsx scripts/dev-bundle-registry.ts",
++    "dev:bundle-registry": "node --import tsx/esm scripts/dev-bundle-registry.ts",
+     "postinstall": "node scripts/install-lefthook.mjs",
+-    "gen-official-bundle-catalog": "tsx scripts/gen-official-bundle-catalog.ts",
+-    "verify-official-bundle-catalog": "tsx scripts/gen-official-bundle-catalog.ts --check",
++    "gen-official-bundle-catalog": "node --import tsx/esm scripts/gen-official-bundle-catalog.ts",
++    "verify-official-bundle-catalog": "node --import tsx/esm scripts/gen-official-bundle-catalog.ts --check",
+     "gen-provider-data": "tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts",
+     "verify-provider-data": "tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts --check",
+     "verify-product-use": "tsx scripts/verify-product-use.ts"
 diff --git a/packages/boot/app-boot/src/profile-resolution/resolver.ts b/packages/boot/app-boot/src/profile-resolution/resolver.ts
-index 092da27f0224136ab4b573d0cb4568fccfa5b0bc..19c02369403206028cbce82248afbb094cd68592 100644
+index 092da27f02..19c0236940 100644
 --- a/packages/boot/app-boot/src/profile-resolution/resolver.ts
 +++ b/packages/boot/app-boot/src/profile-resolution/resolver.ts
 @@ -762,17 +762,20 @@ class ResolutionRouter {
@@ -817,13 +980,135 @@ index 092da27f0224136ab4b573d0cb4568fccfa5b0bc..19c02369403206028cbce82248afbb09
      defaultResolve(
        specifier: string,
        context: { parentURL?: string; conditions?: readonly string[] },
+diff --git a/packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts b/packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts
+index fe3fafc63c..7ac48b1bcc 100644
+--- a/packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts
++++ b/packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts
+@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
+ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+ import { createRuntimeResolution, type Profile } from '../src/profile.ts'
+ import { barePackageName, installRuntimeInterception } from '../src/profile-resolution/resolver.ts'
++import { loadTestInternal } from '../../../../scripts/test-internal-modules.ts'
+
+ type Layout = 'single-flat' | 'single-pnpm' | 'pnpm-monorepo'
+ type Method = 'esm-resolve' | 'esm-meta-resolve' | 'esm-import' | 'cjs-resolve' | 'cjs-require' | 'cjs-paths' | 'metadata'
+@@ -94,8 +95,7 @@ interface NativeLoader {
+ const requireHere = createRequire(import.meta.url)
+ const nativeModule = requireHere('node:module') as { _initPaths(): void }
+ const originalNodePath = process.env.NODE_PATH
+-const addon = requireHere('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+-const loaderModule = addon.requireBuiltin('internal/modules/esm/loader') as {
++const loaderModule = loadTestInternal('internal/modules/esm/loader') as {
+   getOrInitializeCascadedLoader(): NativeLoader
+ }
+ const loader = loaderModule.getOrInitializeCascadedLoader()
+diff --git a/packages/boot/app-boot/tests/profile-resolution.spec.ts b/packages/boot/app-boot/tests/profile-resolution.spec.ts
+index b56d1a1774..391b355d99 100644
+--- a/packages/boot/app-boot/tests/profile-resolution.spec.ts
++++ b/packages/boot/app-boot/tests/profile-resolution.spec.ts
+@@ -28,6 +28,7 @@ import {
+   type Profile,
+   type RuntimeResolution,
+ } from '../src/profile.ts'
++import { loadTestInternal } from '../../../../scripts/test-internal-modules.ts'
+ import { registerHooksThreadStacks } from './hooks-thread-stack.ts'
+
+ const roots: string[] = []
+@@ -77,10 +78,7 @@ function conditionalPkg(dir: string, name: string, importMarker: number, require
+ }
+
+ async function importFrom(specifier: string, parent: string): Promise<Record<string, unknown>> {
+-  const addon = createRequire(import.meta.url)('node-addon-require-builtin') as {
+-    requireBuiltin(id: string): unknown
+-  }
+-  const loader = addon.requireBuiltin('internal/modules/esm/loader') as {
++  const loader = loadTestInternal('internal/modules/esm/loader') as {
+     getOrInitializeCascadedLoader(): {
+       import(specifier: string, parent: string, attributes: ImportAttributes): Promise<Record<string, unknown>>
+     }
+@@ -91,10 +89,7 @@ async function importFrom(specifier: string, parent: string): Promise<Record<str
+ function resolveFrom(
+   specifier: string, parent: string | undefined, attributes: ImportAttributes = {}, skipSyncHooks = false,
+ ): string {
+-  const addon = createRequire(import.meta.url)('node-addon-require-builtin') as {
+-    requireBuiltin(id: string): unknown
+-  }
+-  const loader = addon.requireBuiltin('internal/modules/esm/loader') as {
++  const loader = loadTestInternal('internal/modules/esm/loader') as {
+     getOrInitializeCascadedLoader(): {
+       getOrCreateModuleJob?: unknown
+       resolveSync(
+@@ -854,8 +849,7 @@ describe('runtime resolution', { concurrent: false }, () => {
+     expect(resolveFrom('fs', parent)).toBe('node:fs')
+     expect(resolveFrom('node:path', pathToFileURL(join(f.root, 'outside.mjs')).href, {}, true)).toBe('node:path')
+
+-    const addon = createRequire(import.meta.url)('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+-    const internal = addon.requireBuiltin('internal/modules/cjs/loader') as {
++    const internal = loadTestInternal('internal/modules/cjs/loader') as {
+       Module: {
+         _resolveFilename(
+           request: string, parent: { filename?: string } | undefined, isMain: boolean,
+@@ -1364,8 +1358,7 @@ describe('runtime resolution', { concurrent: false }, () => {
+     registrations.push(registration)
+     expect(await importFrom('conditional-lib', pathToFileURL(join(f.profile.dir, 'entry.mjs')).href))
+       .toMatchObject({ marker: 21 })
+-    const addon = createRequire(import.meta.url)('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+-    const internal = addon.requireBuiltin('internal/modules/cjs/loader') as {
++    const internal = loadTestInternal('internal/modules/cjs/loader') as {
+       Module: {
+         new(id?: string): { filename?: string; paths?: string[] }
+         _nodeModulePaths(path: string): string[]
+@@ -1394,8 +1387,7 @@ describe('runtime resolution', { concurrent: false }, () => {
+     conditionalPkg(f.installed, 'conditional-lib', 11, 12)
+     const registration = installRuntimeInterception(await resolutionOf(f))
+     registrations.push(registration)
+-    const addon = createRequire(import.meta.url)('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+-    const internal = addon.requireBuiltin('internal/modules/cjs/loader') as {
++    const internal = loadTestInternal('internal/modules/cjs/loader') as {
+       Module: {
+         new(id?: string): { filename?: string; paths?: string[] }
+         _nodeModulePaths(path: string): string[]
+@@ -1421,8 +1413,7 @@ describe('runtime resolution', { concurrent: false }, () => {
+     const f = fixture()
+     const registration = installRuntimeInterception(await resolutionOf(f))
+     registrations.push(registration)
+-    const addon = createRequire(import.meta.url)('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+-    const internal = addon.requireBuiltin('internal/modules/cjs/loader') as {
++    const internal = loadTestInternal('internal/modules/cjs/loader') as {
+       Module: {
+         new(id?: string): { children: unknown[]; filename?: string; paths?: string[] }
+         _nodeModulePaths(path: string): string[]
+diff --git a/packages/boot/app-boot/tests/profile.spec.ts b/packages/boot/app-boot/tests/profile.spec.ts
+index 9a3185564b..d532f11310 100644
+--- a/packages/boot/app-boot/tests/profile.spec.ts
++++ b/packages/boot/app-boot/tests/profile.spec.ts
+@@ -33,6 +33,7 @@ import {
+ } from '../src/index.ts'
+ import { PROFILE_TEMPLATES } from '@deepseek-ai/dsh-official-bundles'
+ import { installRuntimeInterception } from '../src/profile-resolution/resolver.ts'
++import { loadTestInternal } from '../../../../scripts/test-internal-modules.ts'
+
+ const tempRoots: string[] = []
+ afterAll(() => {
+@@ -116,10 +117,7 @@ function stageProfile(home: string, name: string, bundleAnchor: string): Profile
+ async function importFromResolution(
+   resolution: RuntimeResolution, specifier: string,
+ ): Promise<Record<string, unknown>> {
+-  const addon = createRequire(import.meta.url)('node-addon-require-builtin') as {
+-    requireBuiltin(id: string): unknown
+-  }
+-  const loader = addon.requireBuiltin('internal/modules/esm/loader') as {
++  const loader = loadTestInternal('internal/modules/esm/loader') as {
+     getOrInitializeCascadedLoader(): {
+       import(specifier: string, parent: string, attributes: ImportAttributes): Promise<Record<string, unknown>>
+     }
 diff --git a/packages/boot/hmr/src/package-manifest.ts b/packages/boot/hmr/src/package-manifest.ts
-index c2414767cd466cc3092831fee523ca9d5b35bc70..4173165b2e5093a35871c95a941bd1187864a771 100644
+index c2414767cd..267f2d140a 100644
 --- a/packages/boot/hmr/src/package-manifest.ts
 +++ b/packages/boot/hmr/src/package-manifest.ts
-@@ -84,12 +84,19 @@ function requireInternal(id: string): unknown {
+@@ -84,12 +84,21 @@ function requireInternal(id: string): unknown {
  }
- 
+
  function loadNodeInternals(): NativeAccess {
 -  const realm = requireInternal('internal/bootstrap/realm') as { internalBinding(id: 'modules'): PackageBinding }
 +  const realm = requireInternal('internal/bootstrap/realm') as {
@@ -833,7 +1118,9 @@ index c2414767cd466cc3092831fee523ca9d5b35bc70..4173165b2e5093a35871c95a941bd118
 +    ? requireInternal('internal/test/binding') as { internalBinding(id: 'modules'): PackageBinding } | undefined
 +    : undefined
 +  const binding = realm === undefined ? testBinding?.internalBinding('modules') : realm.internalBinding('modules')
-+  if (binding === undefined) throw new Error('Node.js module internals are unavailable')
++  if (binding === undefined) {
++    throw /* plain-error: HMR requires Node module internals. */ new Error('Node.js module internals are unavailable')
++  }
    const esm = requireInternal('internal/modules/esm/loader') as {
      getOrInitializeCascadedLoader(): NativeAccess['esmLoader']
    }
@@ -843,8 +1130,43 @@ index c2414767cd466cc3092831fee523ca9d5b35bc70..4173165b2e5093a35871c95a941bd118
      reader: requireInternal('internal/modules/package_json_reader') as PackageReader,
      ResolveCache: (requireInternal('internal/modules/esm/module_map') as { ResolveCache: ResolveCacheClass }).ResolveCache,
      cjs: (requireInternal('internal/modules/cjs/loader') as { Module: CommonJsModule }).Module,
+diff --git a/packages/boot/hmr/tests/package-manifest.spec.ts b/packages/boot/hmr/tests/package-manifest.spec.ts
+index 52847f1cdc..5bb6dd6112 100644
+--- a/packages/boot/hmr/tests/package-manifest.spec.ts
++++ b/packages/boot/hmr/tests/package-manifest.spec.ts
+@@ -8,20 +8,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
+ import { ModuleLoader } from '@deepseek-ai/cordis-plugin-loader'
+ import { afterEach, describe, expect, it } from 'vitest'
+ import { PackageManifests } from '../src/package-manifest.ts'
++import { loadTestInternal } from '../../../../scripts/test-internal-modules.ts'
+
+-const require = createRequire(import.meta.url)
+-const addon = require('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }
+-const reader = addon.requireBuiltin('internal/modules/package_json_reader') as {
++const reader = loadTestInternal('internal/modules/package_json_reader') as {
+   read: (path: string, options?: { isESM: boolean; base: string; specifier: string }) => { exists: boolean; type: string }
+   getPackageScopeConfig: (url: string) => { exists: boolean; type: string; pjsonPath: string }
+   getNearestParentPackageJSON: (path: string) => { data: { type: string }; path: string } | undefined
+ }
+-const formats = addon.requireBuiltin('internal/modules/esm/get_format') as {
++const formats = loadTestInternal('internal/modules/esm/get_format') as {
+   defaultGetFormatWithoutErrors(url: URL, context?: object): string | null
+ }
+-const binding = (addon.requireBuiltin('internal/bootstrap/realm') as {
++const realm = loadTestInternal('internal/bootstrap/realm') as {
+   internalBinding(id: 'modules'): Record<string, unknown>
+-}).internalBinding('modules')
++} | undefined
++const testBinding = realm === undefined
++  ? loadTestInternal('internal/test/binding') as { internalBinding(id: 'modules'): Record<string, unknown> } | undefined
++  : undefined
++const binding = realm === undefined ? testBinding?.internalBinding('modules') : realm.internalBinding('modules')
++if (binding === undefined) throw new Error('Node.js module internals are unavailable')
+
+ const cleanup: Array<() => void | Promise<void>> = []
+ afterEach(async () => { for (const dispose of cleanup.splice(0).reverse()) await dispose() })
 diff --git a/packages/computer-use/cua-animations/native/build.mjs b/packages/computer-use/cua-animations/native/build.mjs
-index 59f4972836d74c495252a0995726ed9a6afaae89..0249610a68aba62cdf13ee3cd64416f30c61fcec 100644
+index 59f4972836..0249610a68 100644
 --- a/packages/computer-use/cua-animations/native/build.mjs
 +++ b/packages/computer-use/cua-animations/native/build.mjs
 @@ -10,7 +10,7 @@
@@ -863,12 +1185,12 @@ index 59f4972836d74c495252a0995726ed9a6afaae89..0249610a68aba62cdf13ee3cd64416f3
 +// Swift 6 and the animator package require macOS 14 (Darwin kernel 23).
 +const unsupportedMacOS = process.platform === 'darwin' && Number.parseInt(kernelRelease(), 10) < 23
 +const unsupportedMacOSMessage = 'cua-animations: macOS 14 or later is required (Darwin kernel 23 or later)'
- 
+
  /** Run a build command, preserving compiler diagnostics; `probe` returns whether it succeeded instead of throwing. */
  function run(command, commandArgs, probe = false) {
 @@ -36,6 +39,10 @@ function run(command, commandArgs, probe = false) {
  }
- 
+
  if (values['check-toolchain']) {
 +  if (unsupportedMacOS) {
 +    console.error(unsupportedMacOSMessage)
@@ -882,25 +1204,28 @@ index 59f4972836d74c495252a0995726ed9a6afaae89..0249610a68aba62cdf13ee3cd64416f3
    process.exit(installed ? 0 : 2)
  }
 +if (unsupportedMacOS) throw new Error(unsupportedMacOSMessage)
- 
+
  const target = process.platform + '-' + arch
  const bin = values['output-directory'] ?? resolve(root, 'bin', target)
 diff --git a/packages/computer-use/cua-macos/src/native-build.ts b/packages/computer-use/cua-macos/src/native-build.ts
-index d1b95d65f9a41dbff15ed0564619eb3b47eaefdc..a2387c8e59cd49022181b828dddfab28a0127802 100644
+index d1b95d65f9..4a55106823 100644
 --- a/packages/computer-use/cua-macos/src/native-build.ts
 +++ b/packages/computer-use/cua-macos/src/native-build.ts
-@@ -1,6 +1,7 @@
+@@ -1,8 +1,10 @@
  /** Source-checkout preparation and installed macOS application resolution. */
  import { constants } from 'node:fs'
  import { access, readFile } from 'node:fs/promises'
 +import { release as kernelRelease } from 'node:os'
  import { join } from 'node:path'
  import { buildNativeExecutable as compileExecutable, sourceNativePackage } from '@deepseek-ai/dsh-cua/native-build'
++import { NativeError } from '@deepseek-ai/dsh-cua/native-client'
  import type { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
-@@ -11,6 +12,20 @@ const NativeApplication = z.object({ bundle: z.string().regex(/^[a-f0-9]{64}$/)
+ import { z } from 'zod'
+
+@@ -11,6 +13,26 @@ const NativeApplication = z.object({ bundle: z.string().regex(/^[a-f0-9]{64}$/)
  /** Architecture names used by the platform-specific native payload. */
  export type NativeArchitecture = 'arm64' | 'x64'
- 
+
 +/** Darwin 23 is macOS 14; the packaged helper has `.macOS(.v14)` and cannot load on earlier systems. */
 +const MINIMUM_NATIVE_DARWIN_RELEASE = 23
 +
@@ -915,34 +1240,44 @@ index d1b95d65f9a41dbff15ed0564619eb3b47eaefdc..a2387c8e59cd49022181b828dddfab28
 +  return platform === 'darwin' && major !== undefined && Number(major) >= MINIMUM_NATIVE_DARWIN_RELEASE
 +}
 +
++function requireNativeComputerUse(): void {
++  if (process.platform === 'darwin' && !supportsNativeComputerUse(process.platform, kernelRelease())) {
++    throw new NativeError('NATIVE_PLATFORM_UNSUPPORTED', 'The macOS Computer Use helper requires macOS 14 or later (Darwin kernel 23 or later)')
++  }
++}
++
  /** Signature selected for source builds; certificates are created and unlocked by the developer. */
  export type SourceSigning = 'ad-hoc' | {
    /** Existing codesign certificate name or SHA-1 fingerprint, without a leading dash or whitespace. */
-@@ -75,6 +90,9 @@ export async function isSourcePackage(packageRoot: string): Promise<boolean> {
-  * @throws When preparation, cancellation, resource cleanup or receipt validation fails.
+@@ -72,9 +94,10 @@ export async function isSourcePackage(packageRoot: string): Promise<boolean> {
+  * The development variant has its own bundle identifier and the signature selected by `spec.sourceSigning`.
+  * @param spec - Checkout, target, managed process provider and cancellation/deadline limits.
+  * @returns Executable inside the prepared application, after complete compiler cleanup.
+- * @throws When preparation, cancellation, resource cleanup or receipt validation fails.
++ * @throws NativeError when macOS 14 or later is required, or when preparation, cancellation, cleanup or receipt validation fails.
   */
  export async function buildNativeExecutable(spec: NativeBuildSpec): Promise<string> {
-+  if (process.platform === 'darwin' && !supportsNativeComputerUse(process.platform, kernelRelease())) {
-+    throw new Error('The macOS Computer Use helper requires macOS 14 or later (Darwin kernel 23 or later)')
-+  }
++  requireNativeComputerUse()
    const nativeRoot = join(spec.packageRoot, 'native')
    const directory = join(nativeRoot, '.build', 'prepared', spec.architecture)
    const signing = spec.sourceSigning
-@@ -100,6 +118,9 @@ export async function buildNativeExecutable(spec: NativeBuildSpec): Promise<stri
-  * @throws When an installed package carries no application receipt, naming the directory that was expected to hold it.
+@@ -97,9 +120,10 @@ export async function buildNativeExecutable(spec: NativeBuildSpec): Promise<stri
+  * directory, which the Desktop installer populates so LaunchServices and process spawning can open the bundle.
+  * @param spec - Native preparation inputs for this host.
+  * @returns Executable inside a ready application without compiling or re-signing an installed package.
+- * @throws When an installed package carries no application receipt, naming the directory that was expected to hold it.
++ * @throws NativeError on unsupported macOS versions, or when an installed package carries no helper application.
   */
  export async function prepareNativeExecutable(spec: NativeBuildSpec): Promise<string> {
-+  if (process.platform === 'darwin' && !supportsNativeComputerUse(process.platform, kernelRelease())) {
-+    throw new Error('The macOS Computer Use helper requires macOS 14 or later (Darwin kernel 23 or later)')
-+  }
++  requireNativeComputerUse()
    if (await isSourcePackage(spec.packageRoot)) return buildNativeExecutable(spec)
    const directory = join(spec.packageRoot.replace(/([\\/])app\.asar(?=[\\/])/u, '$1app.asar.unpacked'), 'native', 'bin', `darwin-${spec.architecture}`)
    let executable: string
 diff --git a/packages/computer-use/cua-macos/tests/native-build.spec.ts b/packages/computer-use/cua-macos/tests/native-build.spec.ts
-index 668c2fe08429a1d3dfd4db6b4cd2d3aad11d615d..4c77c74d3066df03bc0a5aa07dd08852674328b7 100644
+index 668c2fe084..2dd50a0a47 100644
 --- a/packages/computer-use/cua-macos/tests/native-build.spec.ts
 +++ b/packages/computer-use/cua-macos/tests/native-build.spec.ts
-@@ -5,7 +5,31 @@ import { tmpdir } from 'node:os'
+@@ -5,7 +5,34 @@ import { tmpdir } from 'node:os'
  import { dirname, join } from 'node:path'
  import { expect, it, onTestFinished, vi } from 'vitest'
  import type { SubprocessHandle, SubprocessOutcome, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
@@ -969,18 +1304,35 @@ index 668c2fe08429a1d3dfd4db6b4cd2d3aad11d615d..4c77c74d3066df03bc0a5aa07dd08852
 +  const f = await fixture()
 +  host.release = '22.6.0'
 +  onTestFinished(() => { host.release = '23.0.0' })
-+  await expect(buildNativeExecutable(f.spec)).rejects.toThrow('requires macOS 14 or later')
++  const failure = await buildNativeExecutable(f.spec).catch((error: unknown) => error)
++  expect(failure).toMatchObject({ name: 'NativeError', code: 'NATIVE_PLATFORM_UNSUPPORTED' })
++  expect(failure).toBeInstanceOf(Error)
++  expect((failure as Error).message).toContain('requires macOS 14 or later')
 +  expect(f.spawn).not.toHaveBeenCalled()
 +})
- 
+
  async function publish(directory: string, bytes: Buffer, variant: 'release' | 'dev'): Promise<string> {
    const bundle = createHash('sha256').update(bytes).digest('hex')
+@@ -123,6 +150,13 @@ it('reads an application that an Electron archive installation keeps beside app.
+
+ it('names the expected directory when an installed package carries no helper application', async () => {
+   const f = await fixture()
++  const noAsar = Object.getOwnPropertyDescriptor(process, 'noAsar')
++  // Electron's fs treats any `.asar` path segment as an archive; this test keeps it a plain directory.
++  Reflect.set(process, 'noAsar', true)
++  onTestFinished(() => {
++    if (noAsar === undefined) Reflect.deleteProperty(process, 'noAsar')
++    else Object.defineProperty(process, 'noAsar', noAsar)
++  })
+   const installed = join(f.root, 'node_modules/@deepseek-ai/dsh-cua-macos.asar/package')
+   const directory = join(installed, 'native/bin/darwin-arm64')
+   await expect(prepareNativeExecutable({ ...f.spec, packageRoot: installed })).rejects.toThrow(
 diff --git a/scripts/macos12/bootstrap-intel.sh b/scripts/macos12/bootstrap-intel.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..cc706f8e69ea4f6e708ec338315757bacd4a7984
+index 0000000000..944f0930af
 --- /dev/null
 +++ b/scripts/macos12/bootstrap-intel.sh
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,115 @@
 +#!/bin/sh
 +# Expose internals because the prebuilt require-builtin addon rejects the
 +# Node/V8 fingerprint of Electron patch releases that it does not list.
@@ -1076,7 +1428,9 @@ index 0000000000000000000000000000000000000000..cc706f8e69ea4f6e708ec338315757ba
 +runtime="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)" || exit 1
 +export ELECTRON_RUN_AS_NODE=1
 +export DSH_NODE_INCLUDE="$runtime/node-headers/include/node"
-+exec "$runtime/electron/Electron.app/Contents/MacOS/Electron" --expose-internals "$@"
++# Node mode must not look like a bundled Electron app to CLI argument parsers such as yargs.
++exec "$runtime/electron/Electron.app/Contents/MacOS/Electron" --expose-internals \
++  --import 'data:text/javascript,process.defaultApp=true' "$@"
 +EOF
 +cat > "$cache/bin/pnpm" <<'EOF'
 +#!/bin/sh
@@ -1096,10 +1450,10 @@ index 0000000000000000000000000000000000000000..cc706f8e69ea4f6e708ec338315757ba
 +echo "  export DSH_NODE_INCLUDE=\"$node_headers\""
 diff --git a/scripts/primary-runtime/macos12-electron-node.sh b/scripts/primary-runtime/macos12-electron-node.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..5a0b4eb0a4c1b8617bfe5658b57eb9ad63210b45
+index 0000000000..58396a7492
 --- /dev/null
 +++ b/scripts/primary-runtime/macos12-electron-node.sh
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,26 @@
 +#!/bin/sh
 +# Run the packaged Electron executable in Node mode for the Intel macOS 12 payload.
 +
@@ -1123,9 +1477,11 @@ index 0000000000000000000000000000000000000000..5a0b4eb0a4c1b8617bfe5658b57eb9ad
 +export ELECTRON_RUN_AS_NODE=1
 +# The vendor Loader prefers this native flag and otherwise calls the prebuilt
 +# require-builtin addon, whose Electron fingerprint does not match every patch.
-+exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals "$@"
++# Node mode is not a bundled Electron app; keep CLI parsers on Node's argument layout.
++exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals \
++  --import 'data:text/javascript,process.defaultApp=true' "$@"
 diff --git a/scripts/primary-runtime/prepare.spec.ts b/scripts/primary-runtime/prepare.spec.ts
-index b24e8a31700e1be0ff5d8926cc7271083bea6583..3a625219bdbc6aa75269945397a04da38b07e926 100644
+index b24e8a3170..5dbc4ff239 100644
 --- a/scripts/primary-runtime/prepare.spec.ts
 +++ b/scripts/primary-runtime/prepare.spec.ts
 @@ -1,6 +1,7 @@
@@ -1140,7 +1496,7 @@ index b24e8a31700e1be0ff5d8926cc7271083bea6583..3a625219bdbc6aa75269945397a04da3
 @@ -46,6 +47,27 @@ it('invalidates payload identity for shared wheels, package versions and package
    expect(primaryRuntimePayloadDigest('mac-arm64', lock, '11.7.1')).not.toBe(original)
  })
- 
+
 +it('distinguishes an Electron-backed Node.js runtime in the Intel macOS payload identity', () => {
 +  expect(primaryRuntimePayloadDigest('mac-x64', lock, '11.7.0', '24.23.0'))
 +    .not.toBe(primaryRuntimePayloadDigest('mac-x64', lock, '11.7.0'))
@@ -1152,13 +1508,13 @@ index b24e8a31700e1be0ff5d8926cc7271083bea6583..3a625219bdbc6aa75269945397a04da3
 +    const launcher = join(root, 'node')
 +    const electron = join(root, 'electron')
 +    await writeFile(launcher, await readFile(new URL('./macos12-electron-node.sh', import.meta.url), 'utf8'))
-+    await writeFile(electron, '#!/bin/sh\nprintf "%s|%s|%s\\n" "$ELECTRON_RUN_AS_NODE" "$1" "$2"\n')
++    await writeFile(electron, '#!/bin/sh\nprintf "%s|%s|%s|%s|%s\\n" "$ELECTRON_RUN_AS_NODE" "$1" "$2" "$3" "$4"\n')
 +    await chmod(launcher, 0o755)
 +    await chmod(electron, 0o755)
 +    const output = execFileSync(launcher, ['-e', 'expression'], {
 +      encoding: 'utf8', env: { ...process.env, DSH_DESKTOP_NODE_EXECUTABLE: electron },
 +    })
-+    expect(output.trim()).toBe('1|--expose-internals|-e')
++    expect(output.trim()).toBe('1|--expose-internals|--import|data:text/javascript,process.defaultApp=true|-e')
 +  } finally { await rm(root, { recursive: true, force: true }) }
 +})
 +
@@ -1166,11 +1522,11 @@ index b24e8a31700e1be0ff5d8926cc7271083bea6583..3a625219bdbc6aa75269945397a04da3
    const root = await mkdtemp(join(tmpdir(), 'desktop-stale-runtime-'))
    try {
 diff --git a/scripts/primary-runtime/prepare.ts b/scripts/primary-runtime/prepare.ts
-index 006f76273463f231d59e51a17a504d99b7999845..a1abd74d762d7f4151b27f386702950d67d04123 100644
+index 006f762734..a1abd74d76 100644
 --- a/scripts/primary-runtime/prepare.ts
 +++ b/scripts/primary-runtime/prepare.ts
 @@ -2,7 +2,7 @@
- 
+
  import { execFileSync } from 'node:child_process'
  import { createHash, randomUUID } from 'node:crypto'
 -import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -1199,7 +1555,7 @@ index 006f76273463f231d59e51a17a504d99b7999845..a1abd74d762d7f4151b27f386702950d
      artifact: runtimeLock.targets[target], wheels, pythonPackages, pnpm: pnpmVersion,
    })).digest('hex')
  }
- 
+
 +/**
 + * Electron release embedded in one Intel macOS primary runtime in place of the official Node.js archive.
 + * The executable is referenced by a relocatable shell launcher; its path is not stored in the payload.
@@ -1224,7 +1580,7 @@ index 006f76273463f231d59e51a17a504d99b7999845..a1abd74d762d7f4151b27f386702950d
 +   */
 +  readonly electronNode?: ElectronNodeRuntime
  }
- 
+
  /**
 @@ -198,6 +216,9 @@ export interface PreparePrimaryRuntimeOptions {
   */
@@ -1268,3 +1624,63 @@ index 006f76273463f231d59e51a17a504d99b7999845..a1abd74d762d7f4151b27f386702950d
        pythonPackages: lock.pythonPackages,
      }
      const entries = workspaceDependencyPaths(output, manifest)
+diff --git a/vitest.shared.ts b/vitest.shared.ts
+index 7c6ca2bee8..31783c0dea 100644
+--- a/vitest.shared.ts
++++ b/vitest.shared.ts
+@@ -3,10 +3,14 @@ import ts from 'typescript'
+ const decoratorSyntax = /^\s*@[A-Za-z_$][\w$]*/m
+
+ /**
+- * Worker arguments that keep process-wide Web Storage from shadowing jsdom storage.
+- * Node lists the positive spelling in `allowedNodeEnvironmentFlags` for this negatable flag.
++ * Worker arguments that preserve exposed Node.js internals through Electron's Node.js wrapper and
++ * keep process-wide Web Storage from shadowing jsdom storage. Node lists the positive Web Storage
++ * spelling in `allowedNodeEnvironmentFlags` for this negatable flag.
+  */
+-export const vitestExecArgv = process.allowedNodeEnvironmentFlags.has('--webstorage') ? ['--no-webstorage'] : []
++export const vitestExecArgv = [
++  ...process.execArgv.includes('--expose-internals') ? ['--expose-internals'] : [],
++  ...process.allowedNodeEnvironmentFlags.has('--webstorage') ? ['--no-webstorage'] : [],
++]
+
+ /**
+  * Transform standard TypeScript decorators before Vite's default parser sees source files.
+diff --git a/scripts/test-internal-modules.ts b/scripts/test-internal-modules.ts
+new file mode 100644
+index 0000000000..13f95154ce
+--- /dev/null
++++ b/scripts/test-internal-modules.ts
+@@ -0,0 +1,32 @@
++/**
++ * Test access to the running Node.js internals when Electron exposes them directly.
++ *
++ * The prebuilt addon rejects Electron patch-release fingerprints, while the macOS 12 Electron
++ * wrapper passes `--expose-internals`. Tests use the same lookup order as the production helpers:
++ * exposed internals first, then the addon for stock Node.js runs.
++ * @module
++ */
++
++import { createRequire } from 'node:module'
++
++/**
++ * Load one Node.js internal module through exposed internals or the prebuilt addon.
++ * @param id - Internal module specifier such as `internal/modules/esm/loader`.
++ * @returns The loaded module, or `undefined` when neither access path provides it.
++ */
++export function loadTestInternal(id: string): unknown {
++  const require = createRequire(import.meta.url)
++  if (process.execArgv.includes('--expose-internals')) {
++    try {
++      return require(id)
++    } catch (_error) {
++      // Some internals, such as internal/bootstrap/realm, stay private under --expose-internals.
++    }
++  }
++  try {
++    return (require('node-addon-require-builtin') as { requireBuiltin(id: string): unknown }).requireBuiltin(id)
++  } catch (_error) {
++    // The addon rejects Electron fingerprints; callers report any required interface that is missing.
++  }
++  return undefined
++}

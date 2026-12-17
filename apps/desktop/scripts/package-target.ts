@@ -448,7 +448,11 @@ export async function packageTarget(
     DSH_DESKTOP_TARGET_ARCH: target.arch,
   }
   const downloadEnv = macOSDownloadEnvironment(targetEnv, mac?.downloadProxy)
-  const electronBuilderEnv = desktopElectronBuilderEnvironment(downloadEnv, invocation.unsigned)
+  const electronBuilderEnv: NodeJS.ProcessEnv = {
+    ...desktopElectronBuilderEnvironment(downloadEnv, invocation.unsigned),
+    // electron-builder hashes its .asar output through regular fs; Node-mode Electron must treat it as a file.
+    ELECTRON_NO_ASAR: '1',
+  }
   if (target.platform === 'win32') {
     electronBuilderEnv.ELECTRON_BUILDER_COMPRESSION_LEVEL = String(resolveWindowsPackageSettings(environment).compressionLevel)
   }

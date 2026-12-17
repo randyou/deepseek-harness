@@ -58,13 +58,13 @@ it.skipIf(process.platform === 'win32')('runs the packaged node launcher through
     const launcher = join(root, 'node')
     const electron = join(root, 'electron')
     await writeFile(launcher, await readFile(new URL('./macos12-electron-node.sh', import.meta.url), 'utf8'))
-    await writeFile(electron, '#!/bin/sh\nprintf "%s|%s|%s\\n" "$ELECTRON_RUN_AS_NODE" "$1" "$2"\n')
+    await writeFile(electron, '#!/bin/sh\nprintf "%s|%s|%s|%s|%s\\n" "$ELECTRON_RUN_AS_NODE" "$1" "$2" "$3" "$4"\n')
     await chmod(launcher, 0o755)
     await chmod(electron, 0o755)
     const output = execFileSync(launcher, ['-e', 'expression'], {
       encoding: 'utf8', env: { ...process.env, DSH_DESKTOP_NODE_EXECUTABLE: electron },
     })
-    expect(output.trim()).toBe('1|--expose-internals|-e')
+    expect(output.trim()).toBe('1|--expose-internals|--import|data:text/javascript,process.defaultApp=true|-e')
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 

@@ -27,8 +27,16 @@ async function prepareElectron({ platform, arch }: DesktopTarget): Promise<{ exe
   const version = desktopElectronVersion(platform, arch, installedVersion)
   const archive = await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'download:electron',
     () => downloadArtifact({ version, platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
-  rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
-  await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
+  const noAsar = Object.getOwnPropertyDescriptor(process, 'noAsar')
+  // Electron's Node.js fs treats `.asar` path segments as archives; extraction writes default_app.asar as a plain file.
+  Reflect.set(process, 'noAsar', true)
+  try {
+    rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
+    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
+  } finally {
+    if (noAsar === undefined) Reflect.deleteProperty(process, 'noAsar')
+    else Object.defineProperty(process, 'noAsar', noAsar)
+  }
   const executable = preparedElectronExecutable(BUILD_PATHS.electron, platform)
   const nodeVersion = execFileSync(executable, ['-p', 'process.versions.node'], {
     encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },

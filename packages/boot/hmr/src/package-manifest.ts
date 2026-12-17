@@ -91,7 +91,9 @@ function loadNodeInternals(): NativeAccess {
     ? requireInternal('internal/test/binding') as { internalBinding(id: 'modules'): PackageBinding } | undefined
     : undefined
   const binding = realm === undefined ? testBinding?.internalBinding('modules') : realm.internalBinding('modules')
-  if (binding === undefined) throw new Error('Node.js module internals are unavailable')
+  if (binding === undefined) {
+    throw /* plain-error: HMR requires Node module internals. */ new Error('Node.js module internals are unavailable')
+  }
   const esm = requireInternal('internal/modules/esm/loader') as {
     getOrInitializeCascadedLoader(): NativeAccess['esmLoader']
   }

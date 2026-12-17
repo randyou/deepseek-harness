@@ -21,4 +21,6 @@ fi
 export ELECTRON_RUN_AS_NODE=1
 # The vendor Loader prefers this native flag and otherwise calls the prebuilt
 # require-builtin addon, whose Electron fingerprint does not match every patch.
-exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals "$@"
+# Node mode is not a bundled Electron app; keep CLI parsers on Node's argument layout.
+exec "$DSH_DESKTOP_NODE_EXECUTABLE" --expose-internals \
+  --import 'data:text/javascript,process.defaultApp=true' "$@"

@@ -12,6 +12,18 @@ import type { DesktopRuntimeDescriptor, DesktopRuntimeFile } from '../src/runtim
  * @returns Resolves when bytes, file membership and meaningful executable permissions match.
  */
 export async function verifyRuntimeArchive(archivePath: string, expected: DesktopRuntimeDescriptor): Promise<void> {
+  const noAsar = Object.getOwnPropertyDescriptor(process, 'noAsar')
+  // `readAsar` opens the archive itself through regular fs; Electron's wrapper must treat it as a file.
+  Reflect.set(process, 'noAsar', true)
+  try {
+    await verifyArchiveFile(archivePath, expected)
+  } finally {
+    if (noAsar === undefined) Reflect.deleteProperty(process, 'noAsar')
+    else Object.defineProperty(process, 'noAsar', noAsar)
+  }
+}
+
+async function verifyArchiveFile(archivePath: string, expected: DesktopRuntimeDescriptor): Promise<void> {
   const archive = await readAsar(archivePath)
   const descriptor = await archive.readFile(join('dsh', 'desktop-runtime.json'))
   if (!descriptor.equals(Buffer.from(`${JSON.stringify(expected, undefined, 2)}\n`))) {

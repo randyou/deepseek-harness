@@ -140,8 +140,12 @@ function checkHtml() {
 }
 
 try {
-  const builtin = requireRuntime('node-addon-require-builtin')
-  assert.equal(typeof builtin.requireBuiltin('internal/modules/esm/loader').getOrInitializeCascadedLoader, 'function')
+  const addon = requireRuntime('node-addon-require-builtin')
+  assert.equal(typeof addon.requireBuiltin, 'function')
+  const loader = process.execArgv.includes('--expose-internals')
+    ? requireRuntime('internal/modules/esm/loader')
+    : addon.requireBuiltin('internal/modules/esm/loader')
+  assert.equal(typeof loader.getOrInitializeCascadedLoader, 'function')
   console.error('runtime payload: pnpm')
   await checkPnpm(resourcesRuntime)
   console.error('runtime payload: koffi')

@@ -33,6 +33,7 @@ import {
 } from '../src/index.ts'
 import { PROFILE_TEMPLATES } from '@deepseek-ai/dsh-official-bundles'
 import { installRuntimeInterception } from '../src/profile-resolution/resolver.ts'
+import { loadTestInternal } from '../../../../scripts/test-internal-modules.ts'
 
 const tempRoots: string[] = []
 afterAll(() => {
@@ -116,10 +117,7 @@ function stageProfile(home: string, name: string, bundleAnchor: string): Profile
 async function importFromResolution(
   resolution: RuntimeResolution, specifier: string,
 ): Promise<Record<string, unknown>> {
-  const addon = createRequire(import.meta.url)('node-addon-require-builtin') as {
-    requireBuiltin(id: string): unknown
-  }
-  const loader = addon.requireBuiltin('internal/modules/esm/loader') as {
+  const loader = loadTestInternal('internal/modules/esm/loader') as {
     getOrInitializeCascadedLoader(): {
       import(specifier: string, parent: string, attributes: ImportAttributes): Promise<Record<string, unknown>>
     }
